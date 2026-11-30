@@ -9,8 +9,8 @@
 // CONSTANTES 
 // Para cambiar el tamaño o la velocidad del juego solo hay que modificar estos valores.
 
-const TAMANO_MUNDO = 40; // Casillas por lado (el mundo es de 40 x 40).
-const TAM_CELDA = 13; // Píxeles que mide cada casilla (40 x 13 = 520 px).
+const TAMANO_MUNDO = 40; // Casillas por lado.
+const TAM_CELDA = 13; // Píxeles que mide cada casilla.
 const PASOS_POR_SEGUNDO = 10; // Velocidad de la simulación.
 
 
@@ -48,8 +48,7 @@ let figuraSeleccionada = "celula";
 
 // FIGURAS PREESTABLECIDAS 
 
-// Cada figura es una lista de posiciones relativas a la 
-// casilla pulsada (que actúa como esquina superior izquierda de la figura).
+// Cada figura es una lista de posiciones relativas a la casilla pulsada.
 
 const FIGURAS = {
     // Vidas estáticas: no cambian con el paso del tiempo.
@@ -178,7 +177,7 @@ function reiniciar() {
 }
 
 /**
- * Muestra u oculta la cuadrícula y actualiza el icono y el aviso emergente (title)
+ * Muestra u oculta la cuadrícula y actualiza el icono y el aviso emergente
  * del botón según el nuevo estado.
  */
 function alternarCuadricula() {

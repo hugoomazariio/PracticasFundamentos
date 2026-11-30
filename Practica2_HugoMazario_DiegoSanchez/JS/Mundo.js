@@ -191,7 +191,6 @@ class Mundo {
                     siguiente[fila][columna] = true;
                 } else {
                     // Resto de casos: muere o sigue muerta
-                    // (soledad con menos de 2 vecinas, superpoblación con más de 3).
                     siguiente[fila][columna] = false;
                 }
             }

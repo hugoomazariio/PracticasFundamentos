@@ -31,7 +31,7 @@ h1 {
     margin: 0 auto;
 }
 
-/* Zona donde se dibuja el mundo (520 x 520 px, tamaño intermedio equilibrado) */
+/* Zona donde se dibuja el mundo */
 #canvasMundo {
     display: block;
     width: 520px;
@@ -39,7 +39,7 @@ h1 {
     border: 2px solid #777777;
 }
 
-/* Columna derecha con la misma altura exacta (520px) que el canvas del mundo */
+/* Columna derecha con la misma altura que el canvas del mundo */
 .panel-derecho {
     width: 310px;
     height: 520px;
