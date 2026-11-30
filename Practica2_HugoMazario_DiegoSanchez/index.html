@@ -15,8 +15,8 @@
 
     <link rel="stylesheet" href="CSS/styles.css">
     <!--Scripts. "defer" hace que se ejecute cuando la página ya está cargada
-        (así los elementos del HTML ua existen) y en este mismo orden:
-        primero las clases (Celula, Mundo) y alfinal main.js, que las usa.     
+        (así los elementos del HTML ya existen) y en este mismo orden:
+        primero las clases (Celula, Mundo) y al final main.js, que las usa.     
     -->
     <script src="JS/Celula.js" defer></script>
     <script src="JS/Mundo.js" defer></script>
@@ -27,51 +27,92 @@
     <h1>El Juego de la Vida</h1>
 
     <!-- Zona de juego: el canvas donde se dibuja el mundo (su tamaño lo
-     fija Mundo.js según TAMANO_MUNDO) + el panel para elegir qué se coloca al hacer clic  -->
+     fija Mundo.js según TAMANO_MUNDO) + el panel derecho con la vista previa
+     y los botones para elegir qué figura se coloca al hacer clic -->
     <div class="zona-juego">
         <canvas id="canvasMundo"></canvas>
 
-        <!-- Selector de figuras -->
-        <div class="panel-figuras">
+        <!-- Panel derecho: dividido en dos bloques simétricos (arriba vista previa, abajo figuras) -->
+        <div class="panel-derecho">
             <div class="panel-vista-previa">
                 <h3>Vista previa</h3>
-                <canvas id="canvasVistaPrevia" width="150" height="150"></canvas>
+                <canvas id="canvasVistaPrevia" width="135" height="135"></canvas>
                 <p id="nombreFigura">Célula suelta</p>
-            </div>    
-            <button class="btn-figura activo" data-figura="celula">Célula suelta</button>
+            </div>
 
-            <h4>Vidas estáticas</h4>
-            <button class="btn-figura" data-figura="bote">Bote</button>
-            <button class="btn-figura" data-figura="pan">Pan</button>
-
-            <h4>Osciladores</h4>
-            <button class="btn-figura" data-figura="intermitente">Intermitente</button>
-            <button class="btn-figura" data-figura="sapo">Sapo</button>
-
-            <h4>Naves espaciales</h4>
-            <button class="btn-figura" data-figura="planeador">Planeador</button>
-            <button class="btn-figura" data-figura="navePesada">Nave espacial pesada</button>
+            <!-- Selector de figuras repartido en dos columnas para mantener la simetría -->
+            <div class="panel-figuras">
+                <button class="btn-figura btn-celula activo" data-figura="celula">Célula suelta</button>
+                <button class="btn-figura" data-figura="bote">Bote</button>
+                <button class="btn-figura" data-figura="pan">Pan</button>
+                <button class="btn-figura" data-figura="intermitente">Intermitente</button>
+                <button class="btn-figura" data-figura="sapo">Sapo</button>
+                <button class="btn-figura" data-figura="planeador">Planeador</button>
+                <button class="btn-figura" data-figura="navePesada">Nave pesada</button>
+            </div>
         </div>
     </div>
 
-    <!-- Botones de control de la simulación -->
+    <!-- Botones de control de la simulación con iconos (3 a la izquierda y 3 a la derecha) -->
     <div class="controles">
-        <button id="btnReset">Reiniciar</button>
-        <button id="btnIniciar">Jugar</button>
-        <button id="btnDetener">Detener</button>
-        <button id="btnAnteriorGen">Generación anterior</button>
-        <button id="btnSiguienteGen">Siguiente generación</button>
-        <button id="btnCuadricula">Ocultar cuadrícula</button>
-        <button id="btnZoomMenos">Zoom -</button>
-        <button id="btnZoomMas">Zoom +</button>
+        <div class="grupo-botones-izq">
+            <!-- Botón Reiniciar -->
+            <button id="btnReset" class="btn-icono" title="Reiniciar" aria-label="Reiniciar">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+            </button>
 
+            <!-- Botón Jugar -->
+            <button id="btnIniciar" class="btn-icono" title="Jugar" aria-label="Jugar">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <polygon points="6,4 20,12 6,20"/>
+                </svg>
+            </button>
 
+            <!-- Botón Detener -->
+            <button id="btnDetener" class="btn-icono" title="Detener" aria-label="Detener">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"/>
+                    <rect x="14" y="4" width="4" height="16"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="grupo-botones-der">
+            <!-- Botón Generación anterior -->
+            <button id="btnAnteriorGen" class="btn-icono" title="Generación anterior" aria-label="Generación anterior">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <rect x="5" y="5" width="3" height="14"/>
+                    <polygon points="19,5 9,12 19,19"/>
+                </svg>
+            </button>
+
+            <!-- Botón Siguiente generación -->
+            <button id="btnSiguienteGen" class="btn-icono" title="Siguiente generación" aria-label="Siguiente generación">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <polygon points="5,5 15,12 5,19"/>
+                    <rect x="16" y="5" width="3" height="14"/>
+                </svg>
+            </button>
+
+            <!-- Botón Mostrar / Ocultar cuadrícula -->
+            <button id="btnCuadricula" class="btn-icono activo" title="Ocultar cuadrícula" aria-label="Alternar cuadrícula">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="9" y1="4" x2="7" y2="20"/>
+                    <line x1="17" y1="4" x2="15" y2="20"/>
+                    <line x1="4" y1="9" x2="20" y2="9"/>
+                    <line x1="4" y1="15" x2="20" y2="15"/>
+                </svg>
+            </button>
+        </div>
     </div>
 
-    <!-- Estado de la simulación y número de paso-->
-    <p id="infoPasos"> Simulación detenida.</p>
+    <!-- Estado de la simulación y número de paso -->
+    <p id="infoPasos">Simulación detenida.</p>
 
-    <!-- Información de la célula bajo el ratón: estado y tiempo que lleva así-->
+    <!-- Información de la célula bajo el ratón: estado y tiempo que lleva así -->
     <p id="infoCelula">Pasa el ratón sobre una célula</p>
 
     <footer>

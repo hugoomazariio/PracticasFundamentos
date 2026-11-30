@@ -2,82 +2,122 @@
     Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 */
 
-/* Estilos generales de la pagina */
+/* Hacemos que el padding y los bordes se incluyan dentro del ancho y alto total de cada caja */
+* {
+    box-sizing: border-box;
+}
+
+/* Estilos generales de la página */
 body {
-    margin: 20px;
+    margin: 14px 20px;
     text-align: center;
     background: #111111;
     color: #ffffff;
     font-family: Arial, sans-serif;
 }
 
-/* Contenedor principal que agrupa el area de juego y el panel */
+h1 {
+    margin: 6px 0 14px 0;
+    font-size: 26px;
+}
+
+/* Contenedor principal que agrupa el área de juego y el panel derecho de forma simétrica */
 .zona-juego {
     display: flex;
     justify-content: center;
-    align-items: flex-start;
-    gap: 20px;
-    margin: 20px auto;
+    align-items: stretch;
+    gap: 18px;
+    width: 848px;
+    margin: 0 auto;
 }
 
-/* Zona donde se dibujan las figuras */
-canvas {
+/* Zona donde se dibuja el mundo (520 x 520 px, tamaño intermedio equilibrado) */
+#canvasMundo {
     display: block;
+    width: 520px;
+    height: 520px;
     border: 2px solid #777777;
 }
 
-/* Panel lateral con las opciones de figuras */
-.panel-figuras {
-    background: #1c1c1c;
-    border: 2px solid #444444;
-    border-radius: 6px;
-    padding: 12px 15px;
+/* Columna derecha con la misma altura exacta (520px) que el canvas del mundo */
+.panel-derecho {
+    width: 310px;
+    height: 520px;
     display: flex;
     flex-direction: column;
-    min-width: 190px;
-    text-align: left;
+    gap: 14px;
 }
 
-/* Titulo principal del panel y Recuadro con la vista previa de la figura seleccionada*/
-.panel-figuras h3,
+/* Mitad superior del panel derecho: recuadro con la vista previa de la figura seleccionada */
 .panel-vista-previa {
+    flex: 1;
     background: #1c1c1c;
     border: 2px solid #444444;
     border-radius: 6px;
-    padding: 12px 15px;
-    text-align: center;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-vista-previa h3 {
+    margin: 0;
+    font-size: 15px;
 }
 
 #canvasVistaPrevia {
+    display: block;
     margin: 0 auto;   /* Centrado dentro del recuadro */
+    border: 1px solid #444444;
+    border-radius: 4px;
 }
 
-/* Titulos de las categorias dentro del panel */
-.panel-figuras h4 {
-    margin: 12px 0 4px 0;
-    font-size: 13px;
-    color: #aaaaaa;
+#nombreFigura {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: bold;
+    color: #4cd964;
+}
+
+/* Mitad inferior del panel derecho: botones de selección de figuras repartidos en 2 columnas */
+.panel-figuras {
+    flex: 1;
+    background: #1c1c1c;
+    border: 2px solid #444444;
+    border-radius: 6px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    align-content: center;
 }
 
 /* Botones usados para seleccionar una figura */
 .btn-figura {
     width: 100%;
-    margin: 3px 0;
-    padding: 7px 10px;
-    text-align: left;
+    margin: 0;
+    padding: 8px 7px;
+    text-align: center;
     background: #2c2c2c;
     color: #ffffff;
     border: 1px solid #555555;
     border-radius: 4px;
+    font-size: 12.5px;
     cursor: pointer;
 }
 
-/* Cambio visual al pasar el cursor sobre un boton */
+/* El botón de célula suelta ocupa las dos columnas arriba para dejar debajo una cuadrícula simétrica de 3x2 */
+.btn-celula {
+    grid-column: span 2;
+}
+
+/* Cambio visual al pasar el cursor sobre un botón */
 .btn-figura:hover {
     background: #3a3a3a;
 }
 
-/* Estilo del boton que representa la figura seleccionada */
+/* Estilo del botón que representa la figura seleccionada */
 .btn-figura.activo {
     background: #4cd964;
     color: #111111;
@@ -85,16 +125,55 @@ canvas {
     border-color: #4cd964;
 }
 
-/* Contenedor de los botones de control */
+/* Contenedor de los botones de control alineado con los bloques superiores */
 .controles {
-    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    width: 848px;
+    margin: 12px auto;
 }
 
-/* Estilos generales de los botones de control */
-button {
-    margin: 4px;
-    padding: 8px 12px;
+/* Grupo de 3 botones alineado bajo el canvas principal */
+.grupo-botones-izq {
+    width: 520px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+}
+
+/* Grupo de 3 botones alineado bajo el panel derecho */
+.grupo-botones-der {
+    width: 310px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+}
+
+/* Estilos generales de los botones de control con iconos */
+.btn-icono {
+    height: 42px;
+    margin: 0;
+    padding: 7px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #222222;
+    color: #ffffff;
+    border: 2px solid #555555;
+    border-radius: 6px;
     cursor: pointer;
+}
+
+.btn-icono:hover:not(:disabled) {
+    background: #333333;
+    border-color: #888888;
+}
+
+/* Resalta el botón de la cuadrícula mientras está activada */
+.btn-icono.activo {
+    border-color: #4cd964;
+    color: #4cd964;
 }
 
 button:disabled {
@@ -102,3 +181,19 @@ button:disabled {
     cursor: not-allowed;
 }
 
+/* Textos informativos inferiores */
+#infoPasos,
+#infoCelula {
+    margin: 6px 0;
+    font-size: 14.5px;
+}
+
+footer {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: #999999;
+}
+
+footer p {
+    margin: 3px 0;
+}

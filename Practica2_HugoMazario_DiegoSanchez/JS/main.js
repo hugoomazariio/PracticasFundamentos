@@ -10,14 +10,8 @@
 // Para cambiar el tamaño o la velocidad del juego solo hay que modificar estos valores.
 
 const TAMANO_MUNDO = 40; // Casillas por lado (el mundo es de 40 x 40).
-const TAM_CELDA = 15; // Píxeles que mide cada casilla.
+const TAM_CELDA = 13; // Píxeles que mide cada casilla (40 x 13 = 520 px).
 const PASOS_POR_SEGUNDO = 10; // Velocidad de la simulación.
-
-// Niveles de zoom (número de casillas por lado). El canvas siempre mide lo mismo 
-// en pízeles (40 x 15 = 600), así que con más casillas cada una es más pequeña.
-// Todos los valores dividen exactamente 600 para que las casillas midan píxeles enteros.
-const NIVELES_ZOOM = [20, 30, 40, 50, 60, 75, 100];
-
 
 
 // ELEMENTOS DEL HTML 
@@ -30,8 +24,6 @@ const btnDetener = document.getElementById("btnDetener");
 const btnAnteriorGen = document.getElementById("btnAnteriorGen");
 const btnSiguienteGen = document.getElementById("btnSiguienteGen");
 const btnCuadricula = document.getElementById("btnCuadricula");
-const btnZoomMas = document.getElementById("btnZoomMas");
-const btnZoomMenos = document.getElementById("btnZoomMenos");
 
 // Botones del panel de figuras.
 const botonesFigura = document.querySelectorAll(".btn-figura");
@@ -40,7 +32,9 @@ const botonesFigura = document.querySelectorAll(".btn-figura");
 const canvasPrevia = document.getElementById("canvasVistaPrevia");
 const contextoPrevia = canvasPrevia.getContext("2d");
 const nombreFigura = document.getElementById("nombreFigura");
-// Estado del programa 
+
+
+// ESTADO DEL PROGRAMA 
 
 // El mundo (matriz de células + dibujo + lógica del juego).
 const mundo = new Mundo(TAMANO_MUNDO, canvas, TAM_CELDA);
@@ -48,14 +42,9 @@ const mundo = new Mundo(TAMANO_MUNDO, canvas, TAM_CELDA);
 // Temporizador de la simulación. null significa "simulación detenida".
 let timer = null;
 
-// Nivel de zoom con el que empieza el juego
-const NIVEL_ZOOM_INICIAL = NIVELES_ZOOM.indexOf(TAMANO_MUNDO);
-
-// Posición actual en NIVELES_ZOOM
-let nivelZoom = NIVELES_ZOOM.indexOf(TAMANO_MUNDO);
-
 // Herramienta elegida en el panel: "celula" o la clave de una figura de FIGURAS.
 let figuraSeleccionada = "celula";
+
 
 // FIGURAS PREESTABLECIDAS 
 
@@ -97,25 +86,6 @@ const FIGURAS = {
         [4, 2], [4, 3]
     ]
 };
-
-/**
- * Pone vivas las células de una figura, tomando (fila, columna) como
- * esquina superior izquierda. Si la figura se sale por un borde, 
- * continúa por el lado opuesto (mundo infinito).
- * @param {Array} figura - Lista de posiciones [fila, columna] relativas.
- * @param {number} fila - Fila donde se coloca la figura.
- * @param {number} columna - Columna donde se coloca la figura.
- */
-function colocarFigura(figura, fila, columna) {
-    for (const [desplazamientoFila, desplazamientoColumna] of figura) {
-
-        // El módulo hace que las posiciones que se salen del mundo den la vuelta
-        const f = (fila + desplazamientoFila + TAMANO_MUNDO) % TAMANO_MUNDO;
-        const c = (columna + desplazamientoColumna + TAMANO_MUNDO) % TAMANO_MUNDO;
-        mundo.matriz[f][c].viva = true;
-        mundo.matriz[f][c].tiempo = 0; // Acaba de aparecer: lleva 0 pasos viva.
-    }
-}
 
 
 // SIMULACIÓN 
@@ -169,7 +139,7 @@ function anterior() {
 }
 
 /**
- * Pone en marcha la simulación. ejecuta paso() periódicamente.
+ * Pone en marcha la simulación. Ejecuta paso() periódicamente.
  */
 function iniciar() {
     // Si ya está en marcha no creamos otro temporizador.
@@ -198,67 +168,25 @@ function detener() {
  */
 function reiniciar() {
     detener();
-    establecerZoom(NIVEL_ZOOM_INICIAL);
     mundo.limpiar();
     mundo.colocarFigura(FIGURAS.planeador, 2, 2);
     mundo.colocarFigura(FIGURAS.intermitente, 20, 20);
     mundo.dibujar();
     actualizarInfoPasos(); // Para que muestre "paso 0"
-}
-
-/**
- * Muestra u oculta la cuadrícula y actualiza el texto del botón según el nuevo estado.
- */
-function alternarCuadricula() {
-    mundo.alternarCuadricula();
-    btnCuadricula.textContent = mundo.mostrarCuadricula ? "Ocultar cuadrícula" : "Mostrar cuadrícula";
-}
-
-
-// ZOOM
-
-/**
- * Aplica un nivel de zoom: cambia el número de casillas del mundo
- * y actualiza la información de pantalla.
- * @param {number} nuevoNivel - Posicion en NIVELES_ZOOM.
- */
-function establecerZoom(nuevoNivel) {
-    nivelZoom = nuevoNivel;
-    mundo.cambiarTamanio(NIVELES_ZOOM[nivelZoom]);
-    casillaRaton = null;
     actualizarInfoCelula();
-    actualizarBotonesZoom();
     actualizarBotonAnterior();
 }
 
 /**
-* Acerca la vista. Menos casillas, más grandes. No hace nada si ya está en el máximo.
-*/
-function acercar() {
-    if (nivelZoom > 0) {
-        establecerZoom(nivelZoom - 1);
-    }
-}
-
-
-/**
- * Aleja la vista. Más casillas, más pequeñas, no hace nada si ya está en el mínimo
+ * Muestra u oculta la cuadrícula y actualiza el icono y el aviso emergente (title)
+ * del botón según el nuevo estado.
  */
+function alternarCuadricula() {
+    mundo.alternarCuadricula();
+    btnCuadricula.title = mundo.mostrarCuadricula ? "Ocultar cuadrícula" : "Mostrar cuadrícula";
+    btnCuadricula.classList.toggle("activo", mundo.mostrarCuadricula);
+}
 
-function alejar() {
-    if (nivelZoom < NIVELES_ZOOM.length - 1) {
-        establecerZoom(nivelZoom + 1);
-    }
-}
-/**
- * Desactiva cada botón de zoom solo cuando se ha llegado a su límite:
- * Zoom + en el nivel con menos casillas, Zoom - en el nivel con más casillas.
- * En cualquier otro nivel, los dos botones están activos.
- */
-function actualizarBotonesZoom() {
-    btnZoomMas.disabled = (nivelZoom === 0);
-    btnZoomMenos.disabled = (nivelZoom === NIVELES_ZOOM.length - 1);
-}
 
 // SELECCIÓN DE FIGURA 
 
@@ -279,17 +207,16 @@ function dibujarVistaPrevia() {
         }
     }
 
-    // La figura cabe en el recuadro dejando un margen de 20 px, y como máximo 30 px
-    // (para que una célula solo no salga enorme)
-
+    // La figura cabe en el recuadro dejando un margen de 18 px, y como máximo 27 px
+    // (para que una célula sola no salga enorme)
     const lado = Math.max(alto, ancho);
-    const tam = Math.min(30, Math.floor((canvasPrevia.width - 20) / lado));
+    const tam = Math.min(27, Math.floor((canvasPrevia.width - 18) / lado));
 
     // Posición de la esquina superior izquierda para que la figura quede centrada
     const inicioX = (canvasPrevia.width - ancho * tam) / 2;
     const inicioY = (canvasPrevia.height - alto * tam) / 2;
 
-    // Fondo del recuerdro
+    // Fondo del recuadro
     contextoPrevia.fillStyle = "#222222";
     contextoPrevia.fillRect(0, 0, canvasPrevia.width, canvasPrevia.height);
 
@@ -298,11 +225,9 @@ function dibujarVistaPrevia() {
         contextoPrevia.fillStyle = "#4cd964";
         contextoPrevia.fillRect(inicioX + columna * tam, inicioY + fila * tam, tam, tam);
 
-
         // Borde del color del fondo para que se distingan las casillas
         contextoPrevia.strokeStyle = "#222222";
         contextoPrevia.strokeRect(inicioX + columna * tam, inicioY + fila * tam, tam, tam);
-
     }
 }
 
@@ -316,6 +241,7 @@ botonesFigura.forEach((boton) => {
         dibujarVistaPrevia();
     });
 });
+
 
 // INTERACCIÓN CON EL RATÓN
 
@@ -338,12 +264,10 @@ function obtenerCasilla(evento) {
         return { fila: fila, columna: columna };
     }
     return null;
-
 }
 
 // Al hacer clic izquierdo sobre el mundo pone o quita una célula o coloca una figura.
 // Funciona en cualquier momento, también con la simulación en marcha.
-
 canvas.addEventListener("mousedown", function (evento) {
     const casilla = obtenerCasilla(evento);
 
@@ -360,7 +284,8 @@ canvas.addEventListener("mousedown", function (evento) {
     }
 });
 
-// INFORMACIÓN DE LA CELULA
+
+// INFORMACIÓN DE LA CÉLULA
 
 // Mostramos la información de la célula bajo el ratón
 const infoCelula = document.getElementById("infoCelula");
@@ -379,7 +304,6 @@ function actualizarInfoCelula() {
     const estado = celula.viva ? "viva" : "muerta";
     infoCelula.textContent = "Célula (" + casillaRaton.fila + ", " + casillaRaton.columna + "): " +
         estado + " desde hace " + celula.tiempo + " pasos";
-
 }
 
 // Al mover el ratón por el canvas, guardamos la casilla y actualizamos el texto.
@@ -388,7 +312,7 @@ canvas.addEventListener("mousemove", function (evento) {
     actualizarInfoCelula();
 });
 
-canvas.addEventListener("mouseleave", function (evento) {
+canvas.addEventListener("mouseleave", function () {
     casillaRaton = null;
     actualizarInfoCelula();
 });
@@ -402,8 +326,6 @@ btnDetener.addEventListener("click", detener);
 btnAnteriorGen.addEventListener("click", anterior);
 btnSiguienteGen.addEventListener("click", paso);
 btnCuadricula.addEventListener("click", alternarCuadricula);
-btnZoomMas.addEventListener("click", acercar);
-btnZoomMenos.addEventListener("click", alejar);
 
 
 // ARRANQUE
@@ -412,6 +334,6 @@ btnZoomMenos.addEventListener("click", alejar);
 mundo.colocarFigura(FIGURAS.planeador, 2, 2);
 mundo.colocarFigura(FIGURAS.intermitente, 20, 20);
 mundo.dibujar();
-actualizarBotonesZoom();
+actualizarInfoPasos();
 actualizarBotonAnterior();
 dibujarVistaPrevia();

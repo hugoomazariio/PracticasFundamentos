@@ -3,7 +3,7 @@
 
 /**
  * Modela el mundo del juego de la vida: una matriz cuadrada de células
- * que se dibuja en un canvas y que sabe calculas su propia evolución. 
+ * que se dibuja en un canvas y que sabe calcular su propia evolución. 
  * El mundo es "infinito": el borde superior continúa en el inferior
  * y el izquierdo en el derecho.
  */
@@ -11,9 +11,9 @@ class Mundo {
 
     /**
      * 
-     * @param {number} casillasPorLado - Celulas por lado (el mundo es de N x N).
+     * @param {number} casillasPorLado - Células por lado (el mundo es de N x N).
      * @param {HTMLCanvasElement} canvas - Canvas donde se dibuja el mundo. 
-     * @param {number} tamanioCelda - Píxeles que mide cada casillas.
+     * @param {number} tamanioCelda - Píxeles que mide cada casilla.
      */
     constructor(casillasPorLado, canvas, tamanioCelda) {
 
@@ -61,46 +61,6 @@ class Mundo {
     }
 
     /**
-     * Cambia el número de casillas por lado. El canvas mantiene su 
-     * tamaño en píxeles, así que las casillas se hacen más pequeñas o más grandes.
-     * Las células existentes se conservan, centradas: si el mundo se hace más 
-     * pequeño se pierden las que quedan fuera; si crece, se añaden células muertas.
-     * @param {number} nuevasCasillas - Nuevo número de casillas por lado
-     */
-    cambiarTamanio(nuevasCasillas) {
-        this.vaciarHistorial(); // Las copias guardadas serían de otro tamaño
-        const casillasAnteriores = this.casillasPorLado;
-        const matrizAnterior = this.matriz;
-
-        // Cuántas casillas se desplaza el mundo antiguo respecto al nuevo para que quede centrado.
-        const desplazamiento = Math.floor((casillasAnteriores - nuevasCasillas) / 2);
-
-        // Construimos la matriz nueva.
-        this.matriz = [];
-        for (let fila = 0; fila < nuevasCasillas; fila++) {
-            this.matriz[fila] = [];
-            for (let columna = 0; columna < nuevasCasillas; columna++) {
-
-                // Posición que tenía esta casilla en el mundo antiguo.
-                const filaAnterior = fila + desplazamiento;
-                const columnaAnterior = columna + desplazamiento;
-
-                if (filaAnterior >= 0 && filaAnterior < casillasAnteriores && columnaAnterior >= 0 && columnaAnterior < casillasAnteriores) {
-                    // Reutilizamos la célula, esta conserva su estado y tiempo.
-                    this.matriz[fila][columna] = matrizAnterior[filaAnterior][columnaAnterior];
-                } else {
-                    // Casilla nueva (Célula muerta).
-                    this.matriz[fila][columna] = new Celula();
-
-                }
-            }
-        }
-        this.casillasPorLado = nuevasCasillas;
-        // El canvas no cambia de tamaño, solo cambia lo que mide cada casilla.
-        this.tamanioCelda = this.canvas.width / nuevasCasillas;
-        this.dibujar();
-    }
-    /**
      * Mata todas las células, reinicia sus contadores de tiempo y pone
      * a 0 el número de turnos.
      */
@@ -109,7 +69,6 @@ class Mundo {
             for (let columna = 0; columna < this.casillasPorLado; columna++) {
                 this.matriz[fila][columna].viva = false;
                 this.matriz[fila][columna].tiempo = 0;
-
             }
         }
         this.turnos = 0;
@@ -130,10 +89,11 @@ class Mundo {
             // El módulo hace que las posiciones que se salen del mundo den la vuelta
             const f = (fila + desplazamientoFila + this.casillasPorLado) % this.casillasPorLado;
             const c = (columna + desplazamientoColumna + this.casillasPorLado) % this.casillasPorLado;
-            mundo.matriz[f][c].viva = true;
-            mundo.matriz[f][c].tiempo = 0; // Acaba de aparecer: lleva 0 pasos viva.
+            this.matriz[f][c].viva = true;
+            this.matriz[f][c].tiempo = 0; // Acaba de aparecer: lleva 0 pasos viva.
         }
     }
+
     /**
      * Borra el canvas y dibuja todas las células del mundo:
      * verde si están vivas y gris oscuro si están muertas.
@@ -156,11 +116,11 @@ class Mundo {
                     contexto.fillStyle = "#222222";
                 }
 
-                // Pintamos el cuadrado de la casillas. La posicón x depende 
+                // Pintamos el cuadrado de la casilla. La posición x depende 
                 // de la columna y la y de la fila.
                 contexto.fillRect(columna * tamanioCelda, fila * tamanioCelda, tamanioCelda, tamanioCelda);
 
-                // Borde de la casilla (solo si la cuadricula está activada)
+                // Borde de la casilla (solo si la cuadrícula está activada)
                 if (this.mostrarCuadricula) {
                     contexto.strokeStyle = "#444444";
                     contexto.strokeRect(columna * tamanioCelda, fila * tamanioCelda, tamanioCelda, tamanioCelda);
@@ -170,7 +130,7 @@ class Mundo {
     }
 
     /**
-     * Cuenta cuantas de las 8 células vecinas de (fila, columna) están vivas.
+     * Cuenta cuántas de las 8 células vecinas de (fila, columna) están vivas.
      * El mundo es "infinito": las casillas del borde tienen como vecinas
      * las del borde opuesto.
      * @param {number} fila 
@@ -185,12 +145,12 @@ class Mundo {
         for (let desplazamientoFilas = -1; desplazamientoFilas <= 1; desplazamientoFilas++) {
             for (let desplazamientoColumnas = -1; desplazamientoColumnas <= 1; desplazamientoColumnas++) {
 
-                // El desplazamiento (0, 0) es la propia célula:no es vecina de sí misma
+                // El desplazamiento (0, 0) es la propia célula: no es vecina de sí misma
                 if (desplazamientoFilas === 0 && desplazamientoColumnas === 0) {
                     continue; // Salta a la siguiente vuelta del bucle
                 }
 
-                // Mundo infinito: el modulo (%) hace que la posición "de la vuelta"
+                // Mundo infinito: el módulo (%) hace que la posición "dé la vuelta"
                 // al llegar al borde. Se suma casillasPorLado antes del módulo porque
                 // en JavaScript un resultado negativo (-1 % 40) daría -1 en vez de 39.
                 const f = (fila + desplazamientoFilas + this.casillasPorLado) % this.casillasPorLado;
@@ -260,12 +220,12 @@ class Mundo {
                 const celula = this.matriz[fila][columna];
                 // Guardamos solo los valores, no la célula en sí.
                 // Si no, la copia cambiaría cuando cambiase la célula.
-                copia[fila][columna] = {viva: celula.viva, tiempo: celula.tiempo};
+                copia[fila][columna] = { viva: celula.viva, tiempo: celula.tiempo };
             }
         }
         this.historial.push(copia);
 
-        if(this.historial.length > this.maxHistorial){
+        if (this.historial.length > this.maxHistorial) {
             this.historial.shift(); // Quitamos la copia más antigua.
         }
     }
@@ -274,15 +234,15 @@ class Mundo {
      * Vuelve al turno anterior restaurando la última copia guardada.
      * No hace nada si no hay historial.
      */
-    anteriorTurno(){
-        if(this.historial.length === 0){
+    anteriorTurno() {
+        if (this.historial.length === 0) {
             return;
         }
 
-        const copia = this.historial.pop(); // con pop () devolvemos la última copia y la quitamos del historial.
+        const copia = this.historial.pop(); // Con pop() devolvemos la última copia y la quitamos del historial.
 
-        for(let fila = 0; fila < this.casillasPorLado; fila++){
-            for (let columna = 0; columna < this.casillasPorLado; columna++){
+        for (let fila = 0; fila < this.casillasPorLado; fila++) {
+            for (let columna = 0; columna < this.casillasPorLado; columna++) {
                 this.matriz[fila][columna].viva = copia[fila][columna].viva;
                 this.matriz[fila][columna].tiempo = copia[fila][columna].tiempo;
             }
@@ -293,15 +253,14 @@ class Mundo {
     /**
      * Borra todas las copias guardadas.
      */
-    vaciarHistorial(){
+    vaciarHistorial() {
         this.historial = [];
     }
 
     /**
      * @returns {boolean} true si se puede retroceder al menos un turno.
      */
-    hayHistorial(){
+    hayHistorial() {
         return this.historial.length > 0;
     }
-
 }

@@ -2,7 +2,7 @@
 // Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
 /**
- * Modela una célula del juego de la visa.
+ * Modela una célula del juego de la vida.
  * Cada célula está viva o muerta y recuerda cuántos turnos lleva
  * en su estado actual (sirve tanto para "viva desde hace X" como 
  * para "muerta desde hace X").
@@ -15,7 +15,7 @@ class Celula {
         // Todas las células empiezan muertas
         this.viva = false;
 
-        //Número de turnos que lleva la célula en su estado actual.
+        // Número de turnos que lleva la célula en su estado actual.
         // Se reinicia a 0 cada vez que cambia su estado.
         this.tiempo = 0;
     }
@@ -34,7 +34,7 @@ class Celula {
      * Aplica el estado que le corresponde a la célula en el turno siguiente.
      * Si el estado no cambia, suma un turno al contador; si cambia,
      * guarda el nuevo estado y reinicia el contador.
-     * @param {boolean} nuevoEstado - true si la celula estará viva, false si muerta.
+     * @param {boolean} nuevoEstado - true si la célula estará viva, false si muerta.
      */
     actualizar(nuevoEstado) {
         if (nuevoEstado === this.viva) {
