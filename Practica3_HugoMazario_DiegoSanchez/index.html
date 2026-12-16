@@ -14,7 +14,7 @@
         canvas.width = 448;
         canvas.height = 400;
 
-        /// VARIABLES DEL PADDLE /////////////////////////////////////////////////////////////
+        /* VARIABLES DEL PADDLE */ 
         const paddleHeight = 10;
         const paddleWidth = 50;
 
@@ -26,13 +26,26 @@
         let paddleX = (canvas.width - paddleWidth) / 2;
         let paddleY = canvas.height - paddleHeight - 10;
 
-        /* Variables de nuestro juego */
+        // Variables de nuestro juego 
         let counter = 0;
 
+        // VARIABLES DE LA PELOTA 
+        const ballRadius = 4;
+
+        // Posición de la pelota
+        let x = canvas.width / 2;
+        let y = canvas.height - 30;
+
+        // Velocidad de la pelota
+        let dx = 2; // eje horizontal
+        let dy = -2; // eje vertical
+
         function drawBall() {
-
-
-
+            context.beginPath(); // Le indicamos que vamos a empezar a dibujar
+            context.arc(x, y, ballRadius, 0, Math.PI * 2); // Hacemos un círculo completo
+            context.fillStyle = '#fff';
+            context.fill();
+            context.closePath();
         }
 
         function drawPaddle() {
@@ -47,7 +60,7 @@
         function drawBricks() { }
 
         function collisionDetection() { }
-        function ballMovement() { }
+
         function paddleMovement() {
             if (rightPressed && paddleX < canvas.width - paddleWidth) {
                 paddleX += PADDLE_SPEED;
@@ -79,7 +92,43 @@
 
         initEvents();
 
+        function collisionDetection() {
+
+
+        }
+
+        function ballMovement() {
+            // Rebotar las pelotas en los laterales
+            if (
+                (x + dx > canvas.width - ballRadius) || // Pared derecha
+                (x + dx < ballRadius) // Pared izquierda
+            ) { // Si la pelota se choca en un lateral 
+                dx = -dx; // Cambia la dirección 
+            }
+
+            // Rebotar en la parte de arriba
+            if ( y + dy < ballRadius ) { // Pared de arriba. Si la pelota se choca en el techo
+                dy = -dy; // Cambia la dirección 
+            }
+
+            if(y + dy > canvas.height - ballRadius){
+                console.log('Game Over');
+                document.location.reload();
+
+            }
+
+            x += dx; // En cada frame dibuja a la derecha 
+            y += dy; // En cada frame dibuja hacia la arriba 
+
+
+        }
+
+        function clearCanvas() {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
         function draw() {
+            cleanCanvas();
             drawBall();
             drawPaddle();
             drawBricks();
