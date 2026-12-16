@@ -7,11 +7,50 @@
     <title>Arkanoid</title>
     <link rel="stylesheet" href="styles.css">
 
-    <script src="./JS/game.js" defer></script>
+    <script>
+        const canvas = document.querySelector('canvas');
+        const context = canvas.getContext('2d');
+
+        canvas.width = 448;
+        canvas.height = 400;
+
+
+        /* Variables de nuestro juego */
+        let counter = 0;
+
+        function drawBall() {
+
+            
+
+         }
+        function drawPaddle() { }
+        function drawBricks() { }
+
+        function collisionDetection() { }
+        function ballMovement() { }
+        function paddleMovement() { }
+
+        function draw() {
+            drawBall();
+            drawPaddle();
+            drawBricks();
+            // drawScore();
+
+            // Colisiones y movimientos
+            collisionDetection();
+            ballMovement();
+            paddleMovement();
+
+            // Aquí hacemos los dibujos y checkeamos las colisiones, etc.
+            window.requestAnimationFrame(draw);
+        }
+    </script>
 </head>
 
 <body>
     <canvas></canvas>
+    <p>Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez - 16/12/2026</p>
+    <p>Fundamentos de Tecnología de Videojuegos - Práctica 2</p>
 </body>
 
 </html>
