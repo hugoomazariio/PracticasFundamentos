@@ -8,23 +8,11 @@
     <link rel="stylesheet" href="styles.css">
 
     <script>
-        const canvas = document.querySelector('canvas');
-        const context = canvas.getContext('2d');
+        const canvas = document.getElementById("canvas");
+        const context = canvas.getContext("2d");
 
         canvas.width = 448;
         canvas.height = 400;
-
-        /* VARIABLES DEL PADDLE */ 
-        const paddleHeight = 10;
-        const paddleWidth = 50;
-
-        const PADDLE_SPEED = 7; // Velocidad del paddle
-
-        let rightPressed = false;
-        let leftPressed = false;
-
-        let paddleX = (canvas.width - paddleWidth) / 2;
-        let paddleY = canvas.height - paddleHeight - 10;
 
         // Variables de nuestro juego 
         let counter = 0;
@@ -37,9 +25,23 @@
         let y = canvas.height - 30;
 
         // Velocidad de la pelota
-        let dx = 2; // eje horizontal
+        let dx = -2; // eje horizontal
         let dy = -2; // eje vertical
 
+
+        /* VARIABLES DEL PADDLE */
+        const paddleHeight = 10;
+        const paddleWidth = 50;
+
+        const PADDLE_SPEED = 7; // Velocidad del paddle
+
+        let rightPressed = false;
+        let leftPressed = false;
+
+        let paddleX = (canvas.width - paddleWidth) / 2;
+        let paddleY = canvas.height - paddleHeight - 10;
+
+        
         function drawBall() {
             context.beginPath(); // Le indicamos que vamos a empezar a dibujar
             context.arc(x, y, ballRadius, 0, Math.PI * 2); // Hacemos un círculo completo
@@ -100,22 +102,24 @@
         function ballMovement() {
             // Rebotar las pelotas en los laterales
             if (
-                (x + dx > canvas.width - ballRadius) || // Pared derecha
-                (x + dx < ballRadius) // Pared izquierda
+                x + dx > canvas.width - ballRadius || // Pared derecha
+                x + dx < ballRadius // Pared izquierda
             ) { // Si la pelota se choca en un lateral 
                 dx = -dx; // Cambia la dirección 
             }
 
             // Rebotar en la parte de arriba
-            if ( y + dy < ballRadius ) { // Pared de arriba. Si la pelota se choca en el techo
+            if (y + dy < ballRadius) { // Pared de arriba. Si la pelota se choca en el techo (Se le dice ballRadius para que tenga en cuenta como de grande es la pelota y no sobrepase)
                 dy = -dy; // Cambia la dirección 
             }
 
-            if(y + dy > canvas.height - ballRadius){
+            // La pelota toca el suelo
+            if (y + dy > canvas.height - ballRadius) {
                 console.log('Game Over');
                 document.location.reload();
-
             }
+
+            // Mover la pelota
 
             x += dx; // En cada frame dibuja a la derecha 
             y += dy; // En cada frame dibuja hacia la arriba 
@@ -123,7 +127,7 @@
 
         }
 
-        function clearCanvas() {
+        function cleanCanvas() {
             context.clearRect(0, 0, canvas.width, canvas.height);
         }
 
@@ -148,6 +152,7 @@
 
 <body>
     <canvas></canvas>
+
     <p>Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez - 16/12/2026</p>
     <p>Fundamentos de Tecnología de Videojuegos - Práctica 2</p>
 </body>
