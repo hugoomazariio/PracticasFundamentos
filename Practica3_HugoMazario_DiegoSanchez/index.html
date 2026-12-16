@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="styles.css">
 
     <script>
-        const canvas = document.getElementById("canvas");
-        const context = canvas.getContext("2d");
+        const canvas = document.querySelector('canvas');
+        const context = canvas.getContext('2d');
 
         canvas.width = 448;
         canvas.height = 400;
@@ -151,7 +151,7 @@
 </head>
 
 <body>
-    <canvas></canvas>
+    <canvas id="canvas"></canvas>
 
     <p>Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez - 16/12/2026</p>
     <p>Fundamentos de Tecnología de Videojuegos - Práctica 2</p>
