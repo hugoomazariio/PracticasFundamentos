@@ -152,7 +152,7 @@ class Game {
 
         // Dividimos el frame en 2 sub-pasos: con la bola rápida evita que
         // "atraviese" un ladrillo entre un frame y el siguiente (tunneling).
-        const STEPS = 2;
+        const STEPS = 4;
         for (let i = 0; i < STEPS && this.state === 'playing'; i++) {
             this.stepBall(dt / STEPS);
         }

@@ -54,7 +54,7 @@ class BrickField {
         for (const b of this.bricks){
             if(!b.alive) continue;
             if(ball.collideWithRect(b)){
-                const destroyed = b.hit;
+                const destroyed = b.hit();
                 return { brick: b, destroyed};
             }
         }

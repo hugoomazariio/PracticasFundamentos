@@ -7,7 +7,7 @@
 class Ball {
 
     static RADIUS = 4;
-    static START_SPEED = 210; // Píxeles por segundo
+    static START_SPEED = 150; // Píxeles por segundo
     static MAX_SPEED = 340; // La bola nunca irá más rápido que esto
     static SPEED_STEP = 3; // Cuánto acelera cada ladrillo destruido
     static MAX_ANGLE = Math.PI / 3; // 60º, ángulo máximo al rebotar en el borde de la pala
@@ -35,8 +35,18 @@ class Ball {
         this.stuck = true;
         this.vx = 0;
         this.vy = 0;
-        this.x = paddle.centerX;
+        this.x = paddle.getCenterX();
         this.y = paddle.y - this.r;
+    }
+
+    /**
+     * Lanza la bola hacia arriba cuando está pegada a la pala con un ángulo ligero aleatorio.
+     */
+    launch() {
+        const angle = Math.random() * 0.6 - 0.3; // Entre -0.3 y 0.3 rad respecto a la vertical
+        this.vx = this.speed * Math.sin(angle);
+        this.vy = -this.speed * Math.cos(angle);
+        this.stuck = false;
     }
 
     /**
@@ -107,7 +117,7 @@ class Ball {
         if (!touching) return false;
 
         // rel va de -1 (borde izquierdo de la pala) a 1 (borde derecho)
-        const rel = Math.max(-1, Math.min(1, (this.x - p.centerX) / (p.w / 2)));
+        const rel = Math.max(-1, Math.min(1, (this.x - p.getCenterX()) / (p.w / 2)));
         const angle = rel * Ball.MAX_ANGLE;
 
         this.vx = this.speed * Math.sin(angle);

@@ -53,7 +53,7 @@ class Input {
         // El canvas puede estar escalado por CSS: convertimos la posición de
         // pantalla a la posición interna del canvas (448 de ancho).
         const rect = this.canvas.getBoundingClientRect();
-        this.mouseX = (e.clientX - rect - left) * (this.canvas.width / rect.width);
+        this.mouseX = (e.clientX - rect.left) * (this.canvas.width / rect.width);
         this.usingMouse = true;
     }
 
