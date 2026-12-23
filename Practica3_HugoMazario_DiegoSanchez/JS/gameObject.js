@@ -1,12 +1,17 @@
-/*
-    Clase base GameObject: cualquier cosa rectangular del juego 
-    tiene posición (x, y) y tamaño (w, h).
+// gameObject.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
-    Paddle y Brick heredan de esta clase, así compartimos el código 
-    común y la bola puede colisionar con un rectángulo sin importar
-    de que objeto se trate.
-*/ 
+// Clase base para los objetos rectangulares del juego.
+// Paddle y Brick heredan de GameObject y comparten posición y tamaño.
+
 class GameObject {
+    /**
+     * Inicializa la posición y el tamaño del objeto rectangular.
+     * @param {number} x - Coordenada horizontal.
+     * @param {number} y - Coordenada vertical.
+     * @param {number} w - Ancho del objeto.
+     * @param {number} h - Alto del objeto.
+     */
     constructor(x, y, w, h) {
         this.x = x; // Esquina superior izquierda
         this.y = y;
@@ -14,11 +19,19 @@ class GameObject {
         this.h = h;
     }
 
+    /**
+     * Devuelve la coordenada horizontal del centro del objeto.
+     * @returns {number} Coordenada horizontal central.
+     */
     getCenterX() {
         return this.x + this.w / 2;
     }
 
-    // Si se solapa este rectángulo con otro GameObject - Colisión AABB
+    /**
+     * Comprueba si este rectángulo se solapa con otro objeto.
+     * @param {GameObject} other - Objeto con el que comprobar la colisión.
+     * @returns {boolean} Verdadero si ambos rectángulos se solapan.
+     */
     intersects(other) {
         return this.x < other.x + other.w && this.x + this.w > other.x &&
             this.y < other.y + other.h && this.y + this.h > other.y;

@@ -1,8 +1,8 @@
-/*
-    Clase Ball: Posición, velocidad y todas las colisiones de la 
-    bola (paredes, pala y ladrillos).
-    (x, y) es el centro de la bola.
-*/
+// ball.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
+
+// Gestiona la posición, la velocidad y las colisiones de la bola.
+// (x, y) representa el centro de la bola.
 
 class Ball {
 
@@ -12,6 +12,10 @@ class Ball {
     static SPEED_STEP = 3; // Cuánto acelera cada ladrillo destruido
     static MAX_ANGLE = Math.PI / 3; // 60º, ángulo máximo al rebotar en el borde de la pala
 
+    /**
+     * Inicializa la bola con su sprite y sus valores de posición y velocidad.
+     * @param {HTMLImageElement} sprite - Imagen utilizada para dibujar la bola.
+     */
     constructor(sprite) {
         this.sprite = sprite;
         this.r = Ball.RADIUS;
@@ -23,7 +27,10 @@ class Ball {
         this.stuck = true; // True si está pegada a la pala, está esperando al lanzamiento
     }
 
-    // Deja la bola pegada encima de la pala (al empezar o al perder una vida)
+    /**
+     * Deja la bola pegada encima de la pala.
+     * @param {Paddle} paddle - Pala sobre la que se coloca la bola.
+     */
     attachTo(paddle) {
         this.stuck = true;
         this.vx = 0;
@@ -32,7 +39,10 @@ class Ball {
         this.y = paddle.y - this.r;
     }
 
-    // Cambia el módulo de la velocidad conservando la dirección
+    /**
+     * Cambia el módulo de la velocidad conservando su dirección.
+     * @param {number} newSpeed - Nueva velocidad de la bola.
+     */
     setSpeed(newSpeed){
         const current = Math.hypot(this.vx, this.vy);
         this.speed = Math.min(newSpeed, Ball.MAX_SPEED);
@@ -42,8 +52,12 @@ class Ball {
         }
     }
 
-    // Mueve la bola y rebota con las paredes. Devuelve true si ha rebotado.
-    // bounds = { left, right, top }: la zona jugable (dentro de los bordes).
+    /**
+     * Mueve la bola y gestiona los rebotes con las paredes.
+     * @param {number} dt - Tiempo transcurrido desde el último frame.
+     * @param {{left: number, right: number, top: number}} bounds - Límites de la zona jugable.
+     * @returns {boolean} Verdadero si la bola ha rebotado.
+     */
     update(dt, bounds) {
         this.x += this.vx * dt;
         this.y += this.vy * dt;
@@ -70,13 +84,20 @@ class Ball {
         return bounced;
     }
 
-    // La bola se pierde cuando sale completamente por la parte de abajo
+    /**
+     * Comprueba si la bola ha salido completamente por la parte inferior.
+     * @param {number} floorY - Coordenada inferior del área de juego.
+     * @returns {boolean} Verdadero si la bola se ha perdido.
+     */
     isLost(floorY) {
         return this.y - this.r > floorY;
     }
 
-    // Rebote con la pala. Como en el Arkanoid original, el ángulo depende de
-    // DÓNDE golpea: centro = casi vertical, bordes = muy inclinado.
+    /**
+     * Gestiona el rebote de la bola con la pala.
+     * @param {Paddle} p - Pala con la que puede colisionar la bola.
+     * @returns {boolean} Verdadero si ha habido colisión.
+     */
     collideWithPaddle(p) {
         if (this.vy <= 0) return false; // solo si la bola va hacia abajo
 
@@ -95,10 +116,11 @@ class Ball {
         return true;
     }
 
-    // Colisión círculo contra rectángulo (ladrillos).
-    // Idea: buscamos el punto del rectángulo más cercano al centro de la bola;
-    // si está a menos de un radio, hay choque. La dirección de ese punto
-    // respecto al centro nos dice si rebotamos en horizontal o en vertical.
+    /**
+     * Comprueba y resuelve la colisión con un rectángulo.
+     * @param {{x: number, y: number, w: number, h: number}} rect - Rectángulo con el que colisionar.
+     * @returns {boolean} Verdadero si ha habido colisión.
+     */
     collideWithRect(rect) {
         const cx = Math.max(rect.x, Math.min(this.x, rect.x + rect.w));
         const cy = Math.max(rect.y, Math.min(this.y, rect.y + rect.h));
@@ -138,6 +160,10 @@ class Ball {
         return true;
     }
 
+    /**
+     * Dibuja la bola en su posición actual.
+     * @param {CanvasRenderingContext2D} context - Contexto de dibujo del canvas.
+     */
     draw(context) {
         context.drawImage(this.sprite, this.x - this.r, this.y - this.r, this.r * 2, this.r * 2);
     }

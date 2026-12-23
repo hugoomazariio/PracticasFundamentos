@@ -1,11 +1,14 @@
-/*
-    Clase Input: gestiona los eventos de teclado y ratón.
-    El resto del juego no escucha eventos; le pregunta a esta clase
-    en cada frame (EJ: "¿se está pulsado izquieda?", "¿dónde está el
-    ratón?"). Así todos los eventos quedan en un único sitio. 
-*/
+// input.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
+
+// Gestiona los eventos de teclado y ratón en un único punto de entrada.
+// El resto del juego consulta a esta clase el estado de los controles.
 
 class Input {
+    /**
+     * Inicializa los estados de entrada y registra los eventos.
+     * @param {HTMLCanvasElement} canvas - Canvas utilizado para convertir posiciones del ratón.
+     */
     constructor(canvas) {
         this.canvas = canvas;
         this.held = new Set(); // Teclas que se están manteniendo pulsadas
@@ -23,6 +26,10 @@ class Input {
 
     }
 
+    /**
+     * Registra una tecla pulsada y evita el desplazamiento de las teclas bloqueadas.
+     * @param {KeyboardEvent} e - Evento de teclado.
+     */
     onKeyDown(e) {
         if (this.blocked.includes(e.code)) e.preventDefault();
 
@@ -38,6 +45,10 @@ class Input {
 
     }
 
+    /**
+     * Convierte la posición del ratón a las coordenadas internas del canvas.
+     * @param {MouseEvent} e - Evento de movimiento del ratón.
+     */
     onMouseMove(e) {
         // El canvas puede estar escalado por CSS: convertimos la posición de
         // pantalla a la posición interna del canvas (448 de ancho).
@@ -46,15 +57,21 @@ class Input {
         this.usingMouse = true;
     }
 
-    // -1 = izquierda, 1 = derecha, 0 = quieto
+    /**
+     * Indica la dirección horizontal solicitada por el teclado.
+     * @returns {number} -1 izquierda, 1 derecha o 0 quieto.
+     */
     get direction() {
         const left = this.held.has('ArrowLeft') || this.held.has('KeyA');
         const right = this.held.has('ArrowRight') || this.held.has('KeyD');
         return (right ? 1 : 0) - (left ? 1 : 0);
     }
 
-    // ¿Se ha pulsado alguna de estas teclas desde la última vez? Si sí, la
-    // "consume" para que no se dispare dos veces.
+    /**
+     * Comprueba y consume las pulsaciones indicadas.
+     * @param {...string} codes - Códigos de tecla o acción a comprobar.
+     * @returns {boolean} Verdadero si se ha pulsado alguna.
+     */
     wasPressed(...codes) {
         let result = false;
         for (const code of codes){
@@ -65,12 +82,15 @@ class Input {
         return result;
     }
 
-    // Acción principal: Lanzar la bola / empezar / continuar
+    /**
+     * Comprueba la acción principal de lanzar, empezar o continuar.
+     * @returns {boolean} Verdadero si se ha solicitado la acción.
+     */
     get action(){
         return this.wasPressed('Space','Enter','Click');
     }
 
-    // Se llama al final de cada frame para descartar pulsaciones no usadas
+    /** Descarta las pulsaciones no utilizadas al final del frame. */
     endFrame(){
         this.pressed.clear();
     }

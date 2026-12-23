@@ -1,16 +1,20 @@
-/*
-    Clase paddle, hereda de GameObject: la pala del jugador.
-    Se controla con el ratón y, como alternativa, con las flechas
-    del teclado.
-*/
+// paddle.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
+
+// Gestiona la pala del jugador, heredada de GameObject.
+// Se controla con el ratón o con las flechas del teclado.
 
 class Paddle extends GameObject {
     static WIDTH = 50;
     static HEIGHT = 10;
     static SPEED = 300; // Píxeles por segundo con teclado
 
-    // Spripte: imagen de la pala | y: posición vertical fija
-    // bounds: {left, right} límites horizontales (el interior de los bordes)
+    /**
+     * Crea la pala a partir de su sprite, posición vertical y límites de movimiento.
+     * @param {HTMLImageElement} sprite - Imagen de la pala.
+     * @param {number} y - Posición vertical fija.
+     * @param {{left: number, right: number}} bounds - Límites horizontales.
+     */
     constructor(sprite, y, bounds) {
         super(0, y, Paddle.WIDTH, Paddle.HEIGHT);
         this.sprite = sprite;
@@ -18,13 +22,16 @@ class Paddle extends GameObject {
         this.reset();
     }
 
-    // Centrada entre los dos bordes
+    /** Centra la pala entre los límites de movimiento. */
     reset() {
         this.x = (this.bounds.left + this.bounds.right - this.w) / 2;
     }
 
-    // dt -> Segundos desde el último frame. Multiplicar por dt hace que la
-    // velocidad sea la misma en un monitor de 60 Hz que en uno de 144 Hz.
+    /**
+     * Actualiza la posición de la pala según el ratón o el teclado.
+     * @param {number} dt - Tiempo transcurrido desde el último frame.
+     * @param {Input} input - Estado de los controles.
+     */
     update(dt, input) {
         if (input.usingMouse && input.mouseX !== null) {
             // Con ratón, el centro de la pala sigue al cursor
@@ -37,6 +44,10 @@ class Paddle extends GameObject {
         this.x = Math.max(this.bounds.left, Math.min(this.bounds.right - this.w, this.x));
     }
 
+    /**
+     * Dibuja la pala en su posición actual.
+     * @param {CanvasRenderingContext2D} context - Contexto de dibujo del canvas.
+     */
     draw(context) {
         context.drawImage(this.sprite, this.x, this.y, this.w, this.h);
     }

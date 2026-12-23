@@ -1,12 +1,17 @@
-/*
-    El conjunto de ladrillos del nivel actual. 
-    Se construye a partir de un nivel de levels.js (mapa de texto),
-    dibuja todps los ladrillos y comprueba los choques con la bola.
-*/
+// brickField.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
+
+// Construye el conjunto de ladrillos del nivel a partir del mapa de levels.js.
+// Controla el dibujo, la actualización y las colisiones de los ladrillos.
+
 class BrickField {
 
-    // Rows: el nivel (array de strings)
-    // offsetLeft/offsetTop: dónde empieza el bloque
+    /**
+     * Crea los ladrillos del nivel a partir del mapa de texto.
+     * @param {string[]} rows - Filas del nivel.
+     * @param {number} offsetLeft - Posición horizontal inicial.
+     * @param {number} offsetTop - Posición vertical inicial.
+     */
     constructor(rows, offsetLeft, offsetTop) {
         this.bricks = [];
 
@@ -23,11 +28,18 @@ class BrickField {
     }
 
 
-    // Cuántos ladrillos que podemos destruir quedan (el nivel temina cuando son 0)
+    /**
+     * Obtiene cuántos ladrillos destructibles quedan.
+     * @returns {number} Número de ladrillos restantes.
+     */
     get remaining(){
         return this.bricks.filter((b) => b.alive && b.destructible).length;
     }
 
+    /**
+     * Actualiza la animación de todos los ladrillos.
+     * @param {number} dt - Tiempo transcurrido desde el último frame.
+     */
     update (dt){
         for(const b of this.bricks) b.update(dt);
     }
@@ -49,6 +61,10 @@ class BrickField {
         return null;
     }
 
+    /**
+     * Dibuja únicamente los ladrillos que siguen vivos.
+     * @param {CanvasRenderingContext2D} context - Contexto de dibujo del canvas.
+     */
     draw(context){
         for (const b of this.bricks){
             if(b.alive) b.draw(context);

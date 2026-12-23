@@ -1,21 +1,22 @@
-/* 
+// brick.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
-   Jerarquía de ladrillos (herencia + polimorfismo):
-
-        GameObject
-            └── Brick            (comportamiento común)
-                 ├── NormalBrick (1 golpe)
-                 ├── SilverBrick (2 golpes, se oscurece tras el primero)
-                 └── GoldBrick   (indestructible)
-
-   Para añadir un tipo nuevo de ladrillo basta con crear otra
-   subclase y registrarla en BRICK_FACTORY: ni BrickField ni Game cambian.
- */
+// Jerarquía de ladrillos: Brick hereda de GameObject y las subclases
+// NormalBrick, SilverBrick y GoldBrick cambian el comportamiento y la apariencia.
+// Para añadir un tipo nuevo se crea una subclase y se registra en BRICK_FACTORY.
 
 class Brick extends GameObject {
     static WIDTH = 30;
     static HEIGHT = 14;
 
+    /**
+     * Inicializa el ladrillo con su posición, apariencia y resistencia.
+     * @param {number} x - Posición horizontal.
+     * @param {number} y - Posición vertical.
+     * @param {string} color - Color base.
+     * @param {number} points - Puntos que aporta al destruirse.
+     * @param {number} hits - Golpes necesarios.
+     */
     constructor(x, y, color, points, hits) {
         super(x, y, Brick.WIDTH, Brick.HEIGHT);
         this.baseColor = color;
@@ -25,17 +26,20 @@ class Brick extends GameObject {
         this.flash = 0; // segundos restantes de destello blanco tras un golpe
     }
 
-    // Las subclases pueden cambiar el color según su estado
+    /** @returns {string} Color actual del ladrillo. */
     get color() {
         return this.baseColor;
     }
 
-    // ¿Cuenta este ladrillo para terminar el nivel?
+    /** @returns {boolean} Verdadero si cuenta para completar el nivel. */
     get destructible() {
         return true;
     }
 
-    // Registra un golpe. Devuelve true si el ladrillo ha sido destruido.
+    /**
+     * Registra un golpe sobre el ladrillo.
+     * @returns {boolean} Verdadero si el ladrillo ha sido destruido.
+     */
     hit() {
         this.flash = 0.12;
         this.hitsLeft--;
@@ -46,10 +50,18 @@ class Brick extends GameObject {
         return false;
     }
 
+    /**
+     * Actualiza el tiempo que permanece activo el destello blanco.
+     * @param {number} dt - Tiempo transcurrido desde el último frame.
+     */
     update(dt) {
         if (this.flash > 0) this.flash -= dt;
     }
 
+    /**
+     * Dibuja el ladrillo y su destello.
+     * @param {CanvasRenderingContext2D} context - Contexto de dibujo del canvas.
+     */
     draw(context) {
         context.fillStyle = this.color; // color es polimórfico (SilverBrick cambia al golpearlo)
         context.fillRect(this.x, this.y, this.w, this.h);
@@ -66,6 +78,13 @@ class Brick extends GameObject {
 
 // Ladrillo de color normal: se rompe a la primera
 class NormalBrick extends Brick {
+    /**
+     * Crea un ladrillo normal.
+     * @param {number} x - Posición horizontal.
+     * @param {number} y - Posición vertical.
+     * @param {string} color - Color del ladrillo.
+     * @param {number} points - Puntos que aporta.
+     */
     constructor(x, y, color, points) {
         super(x, y, color, points, 1);
     }
@@ -73,10 +92,16 @@ class NormalBrick extends Brick {
 
 // Ladrillo plateado: necesita 2 golpes
 class SilverBrick extends Brick {
+    /**
+     * Crea un ladrillo plateado.
+     * @param {number} x - Posición horizontal.
+     * @param {number} y - Posición vertical.
+     */
     constructor(x, y) {
         super(x, y, '#cfd8dc', 50, 2);
     }
 
+    /** @returns {string} Color según los golpes restantes. */
     get color() {
         return this.hitsLeft === 2 ? this.baseColor : '#78909c';
     }
@@ -84,14 +109,24 @@ class SilverBrick extends Brick {
 
 // Ladrillo dorado: indestructible, solo hace de obstáculo
 class GoldBrick extends Brick {
+    /**
+     * Crea un ladrillo dorado indestructible.
+     * @param {number} x - Posición horizontal.
+     * @param {number} y - Posición vertical.
+     */
     constructor(x, y) {
         super(x, y, '#fbc02d', 0, Infinity);
     }
 
+    /** @returns {boolean} Siempre falso para los ladrillos dorados. */
     get destructible() {
         return false;
     }
 
+    /**
+     * Hace destellar el ladrillo dorado sin destruirlo.
+     * @returns {boolean} Siempre falso.
+     */
     hit() {
         this.flash = 0.12; // solo destella, nunca se destruye
         return false;

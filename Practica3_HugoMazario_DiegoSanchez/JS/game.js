@@ -1,20 +1,18 @@
-/* 
-   Clase Game: el "director de orquesta". Crea todos los objetos,
-   ejecuta el bucle principal y gestiona los ESTADOS del juego:
+// game.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
-        ready ⇄ playing ⇄ paused
-          ↑        ↓
-     (siguiente   gameover / win
-       nivel)
-
-   En cada frame: 1) leer entrada  2) actualizar lógica  3) dibujar.
- */
+// Controla la creación de objetos, el bucle principal y los estados del juego.
+// En cada frame lee la entrada, actualiza la lógica y dibuja la escena.
 
 class Game {
     static LIVES = 3;
     static BORDER = 16;      // grosor de los bordes (sprites)
     static BRICKS_TOP = 80;  // y donde empieza el bloque de ladrillos
 
+    /**
+     * Inicializa el canvas, los sprites, los controles y los objetos del juego.
+     * @param {HTMLCanvasElement} canvas - Canvas principal.
+     */
     constructor(canvas) {
         this.canvas = canvas;
         this.context = canvas.getContext('2d');
@@ -60,11 +58,15 @@ class Game {
         this.loadLevel(0);
     }
 
+    /** Inicia el bucle principal del juego. */
     start() {
         window.requestAnimationFrame(this.loop);
     }
 
-    // ---------- Bucle principal ----------
+    /**
+     * Ejecuta un frame del bucle principal.
+     * @param {number} timestamp - Marca temporal de requestAnimationFrame.
+     */
     loop(timestamp) {
         // dt = segundos desde el frame anterior. Lo limitamos a 1/30 s para que si
         // la pestaña se queda en segundo plano la bola no "teletransporte" al volver.
@@ -78,13 +80,17 @@ class Game {
         window.requestAnimationFrame(this.loop);
     }
 
-    // ---------- Preparación de partida y niveles ----------
+    /** Reinicia la puntuación y las vidas y comienza desde el primer nivel. */
     newGame() {
         this.score = 0;
         this.lives = Game.LIVES;
         this.loadLevel(0);
     }
 
+    /**
+     * Carga un nivel y prepara la bola y la pala.
+     * @param {number} index - Índice del nivel.
+     */
     loadLevel(index) {
         this.levelIndex = index;
         // El bloque de ladrillos se centra horizontalmente en el canvas
@@ -95,13 +101,17 @@ class Game {
         this.state = 'ready';
     }
 
+    /** Reinicia la bola y la coloca pegada a la pala. */
     resetBallAndPaddle() {
         this.paddle.reset();
         this.ball.speed = Ball.START_SPEED;
         this.ball.attachTo(this.paddle);
     }
 
-    // ---------- Lógica por estado ----------
+    /**
+     * Actualiza la lógica según el estado actual.
+     * @param {number} dt - Tiempo transcurrido desde el último frame.
+     */
     update(dt) {
         if (this.input.wasPressed('KeyP', 'Escape')) {
             if (this.state === 'playing') this.state = 'paused';
@@ -132,7 +142,10 @@ class Game {
         }
     }
 
-    // Lógica del estado "playing": movimiento y colisiones
+    /**
+     * Actualiza la lógica del estado de juego activo.
+     * @param {number} dt - Tiempo transcurrido desde el último frame.
+     */
     updatePlaying(dt) {
         this.paddle.update(dt, this.input);
         this.field.update(dt);
@@ -145,7 +158,10 @@ class Game {
         }
     }
 
-    // Un sub-paso de simulación de la bola
+    /**
+     * Ejecuta un sub-paso de simulación de la bola.
+     * @param {number} dt - Tiempo del sub-paso.
+     */
     stepBall(dt) {
         const ball = this.ball;
 
@@ -182,7 +198,7 @@ class Game {
         }
     }
 
-    // ---------- Dibujado ----------
+    /** Limpia el canvas y dibuja todos los elementos y textos de la partida. */
     draw() {
         const ctx = this.context;
         ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -194,6 +210,7 @@ class Game {
         this.drawMessage();
     }
 
+    /** Dibuja el patrón de fondo y los bordes del área jugable. */
     drawBackground() {
         const ctx = this.context;
         const { borderLeft, borderRight, borderTop } = this.sprites;
@@ -206,7 +223,7 @@ class Game {
         ctx.drawImage(borderTop, 0, 0, this.canvas.width, Game.BORDER);
     }
 
-    // Marcador: puntos, nivel y vidas (una mini-pala por vida) en el hueco sobre los ladrillos
+    /** Dibuja el marcador de puntos, nivel y vidas. */
     drawHud() {
         const ctx = this.context;
         ctx.font = 'bold 12px "Courier New", monospace';
@@ -224,7 +241,7 @@ class Game {
         }
     }
 
-    // Mensajes centrados según el estado
+    /** Dibuja el mensaje correspondiente al estado actual. */
     drawMessage() {
         const messages = {
             ready: 'Clic o ESPACIO para lanzar',

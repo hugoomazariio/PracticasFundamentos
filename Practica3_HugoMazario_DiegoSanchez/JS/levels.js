@@ -1,15 +1,9 @@
-/*
-    Los niveles son DATOS, no código, cada nivel es una lista de 
-    filas de texto de 12 caracteres (una letras por ladrillo).
+// levels.js
+// Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
-    . -> Hueco vacío
-    1-8 -> ladrillo normal (1 golpe), cada número un color.
-    S -> Ladrillo plateado (2 golpes)
-    # -> ladrillo dorado, indestructible.
+// Define los niveles mediante mapas de texto. Cada carácter representa un ladrillo.
+// Para añadir un nivel nuevo se incluye otro array; no hace falta modificar Game ni BrickField.
 
-    Para añadir un nivel nuevo hay que añadir otro array aquí: 
-    Game y BrickField no hay que tocarlos.
-*/
 const LEVELS = [
     // Nivel 1: seis filas de colores, como en el juego original
     [
