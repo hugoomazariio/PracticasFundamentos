@@ -7,8 +7,8 @@
 class Ball {
 
     static RADIUS = 4;
-    static START_SPEED = 150; // Píxeles por segundo
-    static MAX_SPEED = 340; // La bola nunca irá más rápido que esto
+    static START_SPEED = 210; // Píxeles por segundo
+    static MAX_SPEED = 380; // La bola nunca irá más rápido que esto
     static SPEED_STEP = 3; // Cuánto acelera cada ladrillo destruido
     static MAX_ANGLE = Math.PI / 3; // 60º, ángulo máximo al rebotar en el borde de la pala
 

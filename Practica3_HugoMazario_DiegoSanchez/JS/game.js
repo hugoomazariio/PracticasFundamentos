@@ -165,13 +165,13 @@ class Game {
     stepBall(dt) {
         const ball = this.ball;
 
-        // 1) Movimiento + paredes
+        // 1. Movimiento + paredes
         ball.update(dt, this.bounds);
 
-        // 2) Pala
+        // 2. Pala
         ball.collideWithPaddle(this.paddle);
 
-        // 3) Ladrillos
+        // 3. Ladrillos
         const hit = this.field.checkBall(ball);
         if (hit && hit.destroyed) {
             this.score += hit.brick.points;
@@ -179,14 +179,14 @@ class Game {
             ball.setSpeed(ball.speed + Ball.SPEED_STEP);
         }
 
-        // 4) ¿Nivel completado?
+        // 4. ¿Nivel completado?
         if (this.field.remaining === 0) {
             if (this.levelIndex + 1 >= LEVELS.length) this.state = 'win';
             else this.loadLevel(this.levelIndex + 1);
             return;
         }
 
-        // 5) ¿Bola perdida?
+        // 5. ¿Bola perdida?
         if (ball.isLost(this.canvas.height)) {
             this.lives--;
             if (this.lives <= 0) {
@@ -244,23 +244,44 @@ class Game {
     /** Dibuja el mensaje correspondiente al estado actual. */
     drawMessage() {
         const messages = {
-            ready: 'Clic o ESPACIO para lanzar',
-            paused: 'PAUSA - pulsa P para continuar',
-            gameover: `GAME OVER (${this.score} puntos) - ESPACIO para reintentar`,
-            win: `¡HAS GANADO! (${this.score} puntos) - ESPACIO para repetir`
+            ready: ['Clic o ESPACIO para lanzar'],
+            paused: ['PAUSA - pulsa P para continuar'],
+            gameover: [`GAME OVER (${this.score} puntos)`, 'Clic o ESPACIO para reintentar'],
+            win: [`¡HAS GANADO! (${this.score} puntos)`, 'Clic o ESPACIO para repetir']
         };
-        const text = messages[this.state];
-        if (!text) return;
+        const lines = messages[this.state];
+        if (!lines) return;
 
         const ctx = this.context;
-        ctx.font = 'bold 13px "Courier New", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const y = this.canvas.height / 2 + 30;
+        const innerMargin = 24;
+        const maxWidth = this.canvas.width - Game.BORDER * 2 - innerMargin * 2;
+
         // Franja oscura detrás para que el texto se lea sobre el fondo
         ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-        ctx.fillRect(Game.BORDER, y - 14, this.canvas.width - Game.BORDER * 2, 28);
+        const boxHeight = lines.length === 1 ? 28 : 48;
+        ctx.fillRect(
+            Game.BORDER + innerMargin,
+            y - boxHeight / 2,
+            this.canvas.width - (Game.BORDER + innerMargin) * 2,
+            boxHeight
+        );
+
         ctx.fillStyle = '#fff';
-        ctx.fillText(text, this.canvas.width / 2, y);
+        for (let i = 0; i < lines.length; i++) {
+            let fontSize = 13;
+            ctx.font = `bold ${fontSize}px "Courier New", monospace`;
+            while (ctx.measureText(lines[i]).width > maxWidth && fontSize > 9) {
+                fontSize--;
+                ctx.font = `bold ${fontSize}px "Courier New", monospace`;
+            }
+
+            const lineY = lines.length === 1
+                ? y
+                : y + (i === 0 ? -10 : 10);
+            ctx.fillText(lines[i], this.canvas.width / 2, lineY);
+        }
     }
 }
