@@ -1,0 +1,249 @@
+/* 
+   Clase Game: el "director de orquesta". Crea todos los objetos,
+   ejecuta el bucle principal y gestiona los ESTADOS del juego:
+
+        ready ⇄ playing ⇄ paused
+          ↑        ↓
+     (siguiente   gameover / win
+       nivel)
+
+   En cada frame: 1) leer entrada  2) actualizar lógica  3) dibujar.
+ */
+
+class Game {
+    static LIVES = 3;
+    static BORDER = 16;      // grosor de los bordes (sprites)
+    static BRICKS_TOP = 80;  // y donde empieza el bloque de ladrillos
+
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.context = canvas.getContext('2d');
+
+        canvas.width = 448;
+        canvas.height = 400;
+        // Los sprites son pixel art pequeño: sin suavizado se ven nítidos al escalarlos
+        this.context.imageSmoothingEnabled = false;
+
+        // Sprites cargados desde las etiquetas <img hidden> del HTML
+        this.sprites = {
+            racket: document.querySelector('#sprite'),
+            ball: document.querySelector('#ball'),
+            borderLeft: document.querySelector('#borderLeft'),
+            borderRight: document.querySelector('#borderRight'),
+            borderTop: document.querySelector('#borderTop'),
+            background: document.querySelector('#bgPattern')
+        };
+        // El patrón de fondo se crea una sola vez (no en cada frame)
+        this.bgPattern = this.context.createPattern(this.sprites.background, 'repeat');
+
+        // Zona jugable: el interior de los bordes
+        this.bounds = {
+            left: Game.BORDER,
+            right: canvas.width - Game.BORDER,
+            top: Game.BORDER
+        };
+
+        // Objetos que colaboran entre sí
+        this.input = new Input(canvas);
+        this.paddle = new Paddle(this.sprites.racket, canvas.height - Paddle.HEIGHT - 10, this.bounds);
+        this.ball = new Ball(this.sprites.ball);
+        this.field = null; // BrickField del nivel actual
+
+        // Estado de la partida
+        this.state = 'ready';
+        this.score = 0;
+        this.lives = Game.LIVES;
+        this.levelIndex = 0;
+        this.lastTime = 0;
+        this.loop = this.loop.bind(this); // para usarlo como callback de requestAnimationFrame
+
+        this.loadLevel(0);
+    }
+
+    start() {
+        window.requestAnimationFrame(this.loop);
+    }
+
+    // ---------- Bucle principal ----------
+    loop(timestamp) {
+        // dt = segundos desde el frame anterior. Lo limitamos a 1/30 s para que si
+        // la pestaña se queda en segundo plano la bola no "teletransporte" al volver.
+        const dt = Math.min((timestamp - this.lastTime) / 1000, 1 / 30) || 0;
+        this.lastTime = timestamp;
+
+        this.update(dt);
+        this.draw();
+        this.input.endFrame();
+
+        window.requestAnimationFrame(this.loop);
+    }
+
+    // ---------- Preparación de partida y niveles ----------
+    newGame() {
+        this.score = 0;
+        this.lives = Game.LIVES;
+        this.loadLevel(0);
+    }
+
+    loadLevel(index) {
+        this.levelIndex = index;
+        // El bloque de ladrillos se centra horizontalmente en el canvas
+        const columns = LEVELS[index][0].length;
+        const offsetLeft = (this.canvas.width - columns * Brick.WIDTH) / 2;
+        this.field = new BrickField(LEVELS[index], offsetLeft, Game.BRICKS_TOP);
+        this.resetBallAndPaddle();
+        this.state = 'ready';
+    }
+
+    resetBallAndPaddle() {
+        this.paddle.reset();
+        this.ball.speed = Ball.START_SPEED;
+        this.ball.attachTo(this.paddle);
+    }
+
+    // ---------- Lógica por estado ----------
+    update(dt) {
+        if (this.input.wasPressed('KeyP', 'Escape')) {
+            if (this.state === 'playing') this.state = 'paused';
+            else if (this.state === 'paused') this.state = 'playing';
+        }
+
+        switch (this.state) {
+            case 'ready':
+                // La pala se mueve y la bola va pegada a ella hasta lanzarla
+                this.paddle.update(dt, this.input);
+                this.ball.attachTo(this.paddle);
+                if (this.input.action) {
+                    this.ball.launch();
+                    this.state = 'playing';
+                }
+                break;
+
+            case 'playing':
+                this.updatePlaying(dt);
+                break;
+
+            case 'gameover':
+            case 'win':
+                if (this.input.action) this.newGame();
+                break;
+
+            // "paused": no se actualiza nada
+        }
+    }
+
+    // Lógica del estado "playing": movimiento y colisiones
+    updatePlaying(dt) {
+        this.paddle.update(dt, this.input);
+        this.field.update(dt);
+
+        // Dividimos el frame en 2 sub-pasos: con la bola rápida evita que
+        // "atraviese" un ladrillo entre un frame y el siguiente (tunneling).
+        const STEPS = 2;
+        for (let i = 0; i < STEPS && this.state === 'playing'; i++) {
+            this.stepBall(dt / STEPS);
+        }
+    }
+
+    // Un sub-paso de simulación de la bola
+    stepBall(dt) {
+        const ball = this.ball;
+
+        // 1) Movimiento + paredes
+        ball.update(dt, this.bounds);
+
+        // 2) Pala
+        ball.collideWithPaddle(this.paddle);
+
+        // 3) Ladrillos
+        const hit = this.field.checkBall(ball);
+        if (hit && hit.destroyed) {
+            this.score += hit.brick.points;
+            // Cada ladrillo destruido acelera un poco la bola (como en el original)
+            ball.setSpeed(ball.speed + Ball.SPEED_STEP);
+        }
+
+        // 4) ¿Nivel completado?
+        if (this.field.remaining === 0) {
+            if (this.levelIndex + 1 >= LEVELS.length) this.state = 'win';
+            else this.loadLevel(this.levelIndex + 1);
+            return;
+        }
+
+        // 5) ¿Bola perdida?
+        if (ball.isLost(this.canvas.height)) {
+            this.lives--;
+            if (this.lives <= 0) {
+                this.state = 'gameover';
+            } else {
+                this.resetBallAndPaddle();
+                this.state = 'ready';
+            }
+        }
+    }
+
+    // ---------- Dibujado ----------
+    draw() {
+        const ctx = this.context;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.drawBackground();
+        this.field.draw(ctx);
+        this.paddle.draw(ctx);
+        this.ball.draw(ctx);
+        this.drawHud();
+        this.drawMessage();
+    }
+
+    drawBackground() {
+        const ctx = this.context;
+        const { borderLeft, borderRight, borderTop } = this.sprites;
+        if (this.bgPattern) {
+            ctx.fillStyle = this.bgPattern;
+            ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+        ctx.drawImage(borderLeft, 0, 0, Game.BORDER, this.canvas.height);
+        ctx.drawImage(borderRight, this.canvas.width - Game.BORDER, 0, Game.BORDER, this.canvas.height);
+        ctx.drawImage(borderTop, 0, 0, this.canvas.width, Game.BORDER);
+    }
+
+    // Marcador: puntos, nivel y vidas (una mini-pala por vida) en el hueco sobre los ladrillos
+    drawHud() {
+        const ctx = this.context;
+        ctx.font = 'bold 12px "Courier New", monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff';
+
+        ctx.textAlign = 'left';
+        ctx.fillText(`PUNTOS ${this.score}`, Game.BORDER + 8, 40);
+        ctx.textAlign = 'center';
+        ctx.fillText(`NIVEL ${this.levelIndex + 1}`, this.canvas.width / 2, 40);
+
+        for (let i = 0; i < this.lives; i++) {
+            const x = this.canvas.width - Game.BORDER - 8 - (i + 1) * 28;
+            ctx.drawImage(this.sprites.racket, x, 35, 24, 7);
+        }
+    }
+
+    // Mensajes centrados según el estado
+    drawMessage() {
+        const messages = {
+            ready: 'Clic o ESPACIO para lanzar',
+            paused: 'PAUSA - pulsa P para continuar',
+            gameover: `GAME OVER (${this.score} puntos) - ESPACIO para reintentar`,
+            win: `¡HAS GANADO! (${this.score} puntos) - ESPACIO para repetir`
+        };
+        const text = messages[this.state];
+        if (!text) return;
+
+        const ctx = this.context;
+        ctx.font = 'bold 13px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const y = this.canvas.height / 2 + 30;
+        // Franja oscura detrás para que el texto se lea sobre el fondo
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(Game.BORDER, y - 14, this.canvas.width - Game.BORDER * 2, 28);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(text, this.canvas.width / 2, y);
+    }
+}

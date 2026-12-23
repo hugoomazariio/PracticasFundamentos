@@ -11,6 +11,8 @@
 <body>
     <canvas id="canvas"></canvas>
 
+
+    <!-- Sprites: se cargan aquí y el JS los dibuja en el canvas -->
     <img hidden id="sprite" src="./Arkanoid_Sprites/racket.png" alt="Paddle">
     <img hidden id="ball" src="./Arkanoid_Sprites/ball.png" alt="Ball">
     <img hidden id="borderLeft" src="./Arkanoid_Sprites/border_left.png" alt="Border Left">
@@ -18,259 +20,21 @@
     <img hidden id="borderTop" src="./Arkanoid_Sprites/border_top.png" alt="Border Top">
     <img hidden id="bgPattern" src="./Arkanoid_Sprites/hexagon_pattern.png" alt="Background">
 
+    <p>Controles: ratón o flechas ← → para mover. Clic o espacio para lanzar. P para pausa</p>
     <p>Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez - 16/12/2026</p>
     <p>Fundamentos de Tecnología de Videojuegos - Práctica 2</p>
 
-    <script>
-        const canvas = document.querySelector('canvas');
-        const context = canvas.getContext('2d');
+    <!-- El orden es importante: cada archivo usa clases definidas en los anteriores. -->
+    <script src="./JS/gameObject.js"></script>
+    <script src="./JS/input.js"></script>
+    <script src="./JS/levels.js"></script>
+    <script src="./JS/paddle.js"></script>
+    <script src="./JS/ball.js"></script>
+    <script src="./JS/brick.js"></script>
+    <script src="./JS/brickField.js"></script>
+    <script src="./JS/game.js"></script>
+    <script src="./JS/main.js"></script>
 
-        const $sprite = document.querySelector('#sprite');
-        const $ball = document.querySelector('#ball');
-        const $borderLeft = document.querySelector('#borderLeft');
-        const $borderRight = document.querySelector('#borderRight');
-        const $borderTop = document.querySelector('#borderTop');
-        const $bgPattern = document.querySelector('#bgPattern');
-        const $bricks = document.querySelector('#bricks');
-
-        canvas.width = 448;
-        canvas.height = 400;
-
-        const borderSize = 16;
-
-        // Variables de nuestro juego 
-        let counter = 0;
-
-        /* VARIABLES DE LA PELOTA */
-        const ballRadius = 4;
-
-        // Posición de la pelota
-        let x = canvas.width / 2;
-        let y = canvas.height - 30;
-
-        // Velocidad de la pelota
-        let dx = -2; // eje horizontal
-        let dy = -2; // eje vertical
-
-
-        /* VARIABLES DEL PADDLE */
-        const paddleHeight = 10;
-        const paddleWidth = 50;
-
-        const PADDLE_SPEED = 5; // Velocidad del paddle
-
-        let rightPressed = false;
-        let leftPressed = false;
-
-        let paddleX = (canvas.width - paddleWidth) / 2;
-        let paddleY = canvas.height - paddleHeight - 10;
-
-        /* VARIABLES DEL LOS BRICKS */
-        const brickRowCount = 6;
-        const brickColumnCount = 12;
-        const brickWidth = 30;
-        const brickHeight = 14;
-        const brickPadding = 0;
-        const brickOffsetTop = 80;
-        const brickOffsetLeft = 44;
-
-        const brickColors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff924c', '#00bbf9', '#f15bb5'];
-
-        const bricks = [];
-        const BRICK_STATUS = {
-            ACTIVE: 1,
-            DESTROYED: 0
-        };
-
-        for (let c = 0; c < brickColumnCount; c++) {
-            bricks[c] = []; // Inicializamos con un array vacío
-            for (let r = 0; r < brickRowCount; r++) {
-                // Calculo de la pos de cada ladrillo en pantalla
-                const brickX = c * (brickWidth + brickPadding) + brickOffsetLeft;
-                const brickY = r * (brickHeight + brickPadding) + brickOffsetTop;
-
-                // Asignamos un color aleatorio a cada ladrillo
-                const random = Math.floor(Math.random() * 8); // Del 0 al 7
-
-                // Creamos un objeto para cada ladrillo con su posición, estado y color
-                // status: 1 significa que el ladrillo está activo (no destruido)
-                // status: 0 significa que el ladrillo ha sido destruido
-                bricks[c][r] = { x: brickX, y: brickY, status: BRICK_STATUS.ACTIVE, color: random };
-            }
-        }
-
-        /* FUNCIONES */
-        function drawBackground() {
-            const pattern = context.createPattern($bgPattern, 'repeat');
-            if (pattern) {
-                context.fillStyle = pattern;
-                context.fillRect(0, 0, canvas.width, canvas.height);
-            }
-            context.drawImage($borderLeft, 0, 0, borderSize, canvas.height);
-            context.drawImage($borderRight, canvas.width - borderSize, 0, borderSize, canvas.height);
-            context.drawImage($borderTop, 0, 0, canvas.width, borderSize);
-        }
-
-        function drawBall() {
-            context.beginPath(); // Le indicamos que vamos a empezar a dibujar
-            context.drawImage(
-                $ball,
-                x - ballRadius,
-                y - ballRadius,
-                ballRadius * 2,
-                ballRadius * 2
-            ); // Hacemos un círculo completo
-            context.closePath();
-        }
-
-        function drawPaddle() {
-            context.drawImage(
-                $sprite, // la imagen
-                0, // coordenada X del sprite
-                0, // coordenada Y del sprite
-                $sprite.naturalWidth, // ancho del sprite
-                $sprite.naturalHeight, // alto del sprite
-                paddleX, // coordenada X donde se dibuja
-                paddleY, // coordenada Y donde se dibuja
-                paddleWidth, // ancho del sprite
-                paddleHeight // alto del sprite
-            );
-        }
-
-        function drawBricks() {
-            for (let c = 0; c < brickColumnCount; c++) {
-                for (let r = 0; r < brickRowCount; r++) {
-                    const currentBrick = bricks[c][r];
-                    if (currentBrick.status === BRICK_STATUS.DESTROYED)
-                        continue; // Si el ladrillo está destruido, pasamos al siguiente
-
-                    context.fillStyle = brickColors[currentBrick.color];
-                    context.fillRect(
-                        currentBrick.x,
-                        currentBrick.y,
-                        brickWidth,
-                        brickHeight
-                    );
-                    context.strokeStyle = '#000';
-                    context.strokeRect(
-                        currentBrick.x,
-                        currentBrick.y,
-                        brickWidth,
-                        brickHeight
-                    );
-                }
-            }
-        }
-
-        function collisionDetection() {
-            for (let c = 0; c < brickColumnCount; c++) {
-                for (let r = 0; r < brickRowCount; r++) {
-                    const currentBrick = bricks[c][r];
-                    if (currentBrick.status === BRICK_STATUS.DESTROYED)
-                        continue; // Si el ladrillo está destruido, pasamos al siguiente
-
-                    // Comprobamos si la pelota está en el mismo eje X que el ladrillo  
-                    const isBallSameXAsBrick = x > currentBrick.x && x < currentBrick.x + brickWidth;
-                    // Comprobamos si la pelota está en el mismo eje Y que el ladrillo  
-                    const isBallSameYAsBrick = y > currentBrick.y && y < currentBrick.y + brickHeight;
-
-                    // La pelota toca el ladrillo
-                    if (isBallSameXAsBrick && isBallSameYAsBrick) {
-                        dy = -dy; // Cambia la dirección de la pelota
-                        currentBrick.status = BRICK_STATUS.DESTROYED; // Marcamos el ladrillo como destruido
-                        counter++; // Incrementamos el contador de ladrillos destruidos
-                        console.log('Ladrillos destruidos: ' + counter);
-                    }
-                }
-            }
-        }
-
-        function paddleMovement() {
-            if (rightPressed && paddleX < canvas.width - paddleWidth - borderSize) {
-                paddleX += PADDLE_SPEED;
-            } else if (leftPressed && paddleX > borderSize) {
-                paddleX -= PADDLE_SPEED;
-            }
-        }
-
-        function initEvents() {
-            document.addEventListener('keydown', keyDownHandler);
-            document.addEventListener('keyup', keyUpHandler);
-
-            function keyDownHandler(event) {
-                if (event.key === 'Right' || event.key === 'ArrowRight') {
-                    rightPressed = true;
-                } else if (event.key === 'Left' || event.key === 'ArrowLeft') {
-                    leftPressed = true;
-                }
-            }
-
-            function keyUpHandler(event) {
-                if (event.key === 'Right' || event.key === 'ArrowRight') {
-                    rightPressed = false;
-                } else if (event.key === 'Left' || event.key === 'ArrowLeft') {
-                    leftPressed = false;
-                }
-            }
-        }
-
-        initEvents();
-
-        function ballMovement() {
-            // Rebotar las pelotas en los laterales
-            if (
-                x + dx > canvas.width - ballRadius - borderSize || // Pared derecha
-                x + dx < ballRadius + borderSize // Pared izquierda
-            ) { // Si la pelota se choca en un lateral 
-                dx = -dx; // Cambia la dirección 
-            }
-
-            // Rebotar en la parte de arriba
-            if (y + dy < ballRadius + borderSize) { // Pared de arriba. Si la pelota se choca en el techo (Se le dice ballRadius para que tenga en cuenta como de grande es la pelota y no sobrepase)
-                dy = -dy; // Cambia la dirección 
-            }
-
-            // Comprobamos si la pelota está en el mismo eje X que la pala  
-            const isBallSameXAsPaddle = x > paddleX && x < paddleX + paddleWidth;
-            // Comprobamos si la pelota está en el mismo eje Y que la pala  
-            const isBallSameYAsPaddle = y + dy > paddleY - ballRadius && y + dy < paddleY + paddleHeight;
-
-            // La pelota toca la pala
-            if (isBallSameXAsPaddle && isBallSameYAsPaddle) {
-                dy = -dy; // Cambia la dirección de la pelota
-            } else if (y + dy > canvas.height - ballRadius) { // La pelota toca el suelo
-                console.log('Game Over');
-                document.location.reload();
-            }
-
-            // Mover la pelota
-            x += dx; // En cada frame dibuja a la derecha 
-            y += dy; // En cada frame dibuja hacia la arriba 
-        }
-
-        function cleanCanvas() {
-            context.clearRect(0, 0, canvas.width, canvas.height);
-        }
-
-        function draw() {
-            cleanCanvas();
-            drawBackground();
-            drawBall();
-            drawPaddle();
-            drawBricks();
-            // drawScore();
-
-            // Colisiones y movimientos
-            collisionDetection();
-            ballMovement();
-            paddleMovement();
-
-            // Aquí hacemos los dibujos y checkeamos las colisiones, etc.
-            window.requestAnimationFrame(draw);
-        }
-
-        window.addEventListener('load', draw);
-    </script>
 </body>
 
 </html>

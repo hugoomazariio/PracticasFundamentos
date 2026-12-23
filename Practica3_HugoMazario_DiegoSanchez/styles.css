@@ -1,5 +1,9 @@
 body{
     background-color: #111;
+    color: #ccc;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    text-align: center;
 }
 
 canvas{
