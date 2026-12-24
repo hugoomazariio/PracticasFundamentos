@@ -32,7 +32,9 @@ class Game {
             background: document.querySelector('#bgPattern')
         };
         // El patrón de fondo se crea una sola vez (no en cada frame)
-        this.bgPattern = this.context.createPattern(this.sprites.background, 'repeat');
+        this.bgPattern = (this.sprites.background && this.sprites.background.complete && this.sprites.background.naturalWidth > 0)
+            ? this.context.createPattern(this.sprites.background, 'repeat')
+            : null;
 
         // Zona jugable: el interior de los bordes
         this.bounds = {

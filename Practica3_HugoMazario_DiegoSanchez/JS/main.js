@@ -5,6 +5,24 @@
 
 window.addEventListener('load', () => {
     const canvas = document.querySelector('#canvas');
-    const game = new Game (canvas);
-    game.start();
+    const context = canvas.getContext('2d');
+    canvas.width = 448;
+    canvas.height = 400;
+
+    let gameStarted = false;
+
+    const menu = new Menu(canvas, context, () => {
+        gameStarted = true;
+        const game = new Game(canvas);
+        game.start();
+    });
+
+    function menuLoop() {
+        if (!gameStarted) {
+            menu.draw();
+            window.requestAnimationFrame(menuLoop);
+        }
+    }
+
+    menuLoop();
 })
