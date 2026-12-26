@@ -2,7 +2,7 @@
 // Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
 // Jerarquía de ladrillos: Brick hereda de GameObject y las subclases
-// NormalBrick, SilverBrick y GoldBrick cambian el comportamiento y la apariencia.
+// NormalBrick, SilverBrick y SteelBrick cambian el comportamiento y la apariencia.
 // Para añadir un tipo nuevo se crea una subclase y se registra en BRICK_FACTORY.
 
 class Brick extends GameObject {
@@ -26,16 +26,23 @@ class Brick extends GameObject {
         this.flash = 0; // segundos restantes de destello blanco tras un golpe
     }
 
-    /** @returns {string} Color actual del ladrillo. */
+    /** 
+     * @returns {string} Color actual del ladrillo. */
     get color() {
         return this.baseColor;
     }
 
-    /** @returns {boolean} Verdadero si cuenta para completar el nivel. */
+    /** 
+     * @returns {boolean} Verdadero si cuenta para completar el nivel. */
     get destructible() {
         return true;
     }
 
+    draw(context){
+        super.draw(context);
+        context.strokeStyle = '#757575';
+        context.strokeRect(this.x + 2.5, this.y + 2.5, this.w -5, this.h -5);
+    }
     /**
      * Registra un golpe sobre el ladrillo.
      * @returns {boolean} Verdadero si el ladrillo ha sido destruido.
@@ -107,15 +114,15 @@ class SilverBrick extends Brick {
     }
 }
 
-// Ladrillo dorado: indestructible, solo hace de obstáculo
-class GoldBrick extends Brick {
+// Ladrillo de acero: indestructible, solo hace de obstáculo
+class SteelBrick extends Brick {
     /**
      * Crea un ladrillo dorado indestructible.
      * @param {number} x - Posición horizontal.
      * @param {number} y - Posición vertical.
      */
     constructor(x, y) {
-        super(x, y, '#fbc02d', 0, Infinity);
+        super(x, y, '#212121', 0, Infinity);
     }
 
     /** @returns {boolean} Siempre falso para los ladrillos dorados. */
@@ -145,5 +152,5 @@ const BRICK_FACTORY = {
     '7': (x, y) => new NormalBrick(x, y, '#00bbf9', 70),
     '8': (x, y) => new NormalBrick(x, y, '#f15bb5', 50),
     'S': (x, y) => new SilverBrick(x, y),
-    '#': (x, y) => new GoldBrick(x, y)
+    '#': (x, y) => new SteelBrick(x, y)
 };

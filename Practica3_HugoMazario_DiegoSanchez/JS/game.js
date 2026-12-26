@@ -18,6 +18,7 @@ class Game {
     static POWERUP_DROP_CHANCE = 0.15; // Probabilidad de que un ladrillo roto suelte cápsula
     static POWERUP_SCORE = 500;        // Puntos por recoger una cápsula
     static MAX_BALLS = 5;              // Máximo de bolas a la vez con el power-up D
+    static EFFECT_SECONDS = { S: 8, C: 12 }; // Duración en seguyndos de los power-ups temporales (E y D no caducan por tiempo)
     static HIGHSCORE_KEY = 'arkanoid-record';
 
     /**
@@ -65,6 +66,8 @@ class Game {
         // Efectos de power-up activos
         this.catchActive = false;   // Power-up C: la pala atrapa la bola
         this.activeEffect = null;   // Letra del último efecto recogido (para el marcador)
+        this.effectTime = 0;        // Segundos que le quedan al efecto temporal activo
+        this.effectTotal = 0;       // Duración total del efecto (para dibujar la barra)
 
         // Estado de la partida
         this.state = 'ready';
@@ -143,6 +146,16 @@ class Game {
     clearEffects() {
         this.catchActive = false;
         this.activeEffect = null;
+        this.effectTime = 0;
+        this.effectTotal = 0;
+
+        // Si había bola lenta, cada bola recupera la velocidad que llevaba
+        for (const b of this.balls) {
+            if (b.preSlowSpeed !== null) {
+                b.setSpeed(b.preSlowSpeed);
+                b.preSlowSpeed = null;
+            }
+        }
         this.paddle.normalize();
     }
 
@@ -191,6 +204,7 @@ class Game {
         this.paddle.update(dt, this.input);
         this.field.update(dt);
         this.updatePowerUps(dt);
+        this.updateEffectTimer(dt);
         this.updateStuckBalls();
 
         // Un clic (o espacio) suelta las bolas atrapadas por el power-up C
@@ -252,8 +266,13 @@ class Game {
         if (hit.destroyed) {
             this.addScore(brick.points);
             this.particles.burst(brick.getCenterX(), brick.y + brick.h / 2, brick.color);
-            // Cada ladrillo destruido acelera un poco la bola (como en el original)
-            ball.setSpeed(ball.speed + Ball.SPEED_STEP);
+            // Cada ladrillo destruido acelera un poco la bola (como en el original).
+            // Con la bola lenta no acelera: la aceleración se guarda y se aplica al terminar el efecto.
+            if (ball.preSlowSpeed !== null) {
+                ball.preSlowSpeed += Ball.SPEED_STEP;
+            } else {
+                ball.setSpeed(ball.speed + Ball.SPEED_STEP);
+            }
             this.maybeDropPowerUp(brick);
         } else {
             // Golpe a un ladrillo duro: solo chispas
@@ -294,7 +313,7 @@ class Game {
         }
         // "while" por si una sola suma de puntos cruzara dos umbrales a la vez
         while (this.nextLifeIndex < Game.EXTRA_LIFE_SCORES.length &&
-               this.score >= Game.EXTRA_LIFE_SCORES[this.nextLifeIndex]) {
+            this.score >= Game.EXTRA_LIFE_SCORES[this.nextLifeIndex]) {
             this.nextLifeIndex++;
             this.gainLife();
         }
@@ -367,12 +386,21 @@ class Game {
         this.clearEffects();
         this.activeEffect = p.type;
 
+        const seconds = Game.EFFECT_SECONDS[p.type];
+        if (seconds) {
+            this.effectTime = seconds;
+            this.effectTotal = seconds;
+        }
+
         switch (p.type) {
             case 'E':
                 this.paddle.widen();
                 break;
             case 'S':
-                for (const b of this.balls) b.setSpeed(Ball.START_SPEED * 0.7);
+                for (const b of this.balls) {
+                    b.preSlowSpeed = b.speed; // Se guarda para restaurarla al acabar el efecto.
+                    b.setSpeed(Ball.START_SPEED * 0.7);
+                }
                 break;
             case 'C':
                 this.catchActive = true;
@@ -380,6 +408,16 @@ class Game {
             case 'D':
                 this.splitBalls();
                 break;
+        }
+    }
+
+    updateEffectTimer(dt) {
+        if (this.effectTime <= 0) return;
+        this.effectTime -= dt;
+        if (this.effectTime <= 0) {
+            this.releaseBalls(); // Si el efecto era C, la bola atrapada sale sola
+            this.clearEffects();
+            this.particles.floatText(this.canvas.width / 2, this.paddle.y - 30, 'FIN DEL EFECTO', '#fff', 1);
         }
     }
 
@@ -474,7 +512,22 @@ class Game {
             const info = PowerUp.TYPES[this.activeEffect];
             ctx.font = 'bold 10px "Courier New", monospace';
             ctx.fillStyle = info.color;
-            ctx.fillText(info.name, this.canvas.width / 2, 52);
+            const timed = this.effectTotal > 0;
+            const label = timed ? `${info.name} ${Math.ceil(this.effectTime)}s` : info.name;
+            ctx.fillText(label, this.canvas.width / 2, 50);
+
+            // Barra que se vacía con el tiempo; parpadea en los últimos 3 segundos
+            if (timed) {
+                const barWidth = 70;
+                const barX = (this.canvas.width - barWidth) / 2;
+                const blink = this.effectTime < 3 && Math.floor(this.effectTime * 4) % 2 === 0;
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.fillRect(barX - 1, 57, barWidth + 2, 6);
+                ctx.globalAlpha = blink ? 0.35 : 1;
+                ctx.fillStyle = info.color;
+                ctx.fillRect(barX, 58, barWidth * (this.effectTime / this.effectTotal), 4);
+                ctx.globalAlpha = 1;
+            }
         }
 
         // Una mini-pala por vida

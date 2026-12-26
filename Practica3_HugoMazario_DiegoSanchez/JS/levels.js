@@ -33,7 +33,7 @@ const LEVELS = [
         'SSSSSSSSSSSS'
     ],
 
-    // Nivel 3: franjas horizontales con bloques dorados indestructibles (#) que desvían la bola
+    // Nivel 3: franjas horizontales con bloques de acero indestructibles (#) que desvían la bola
     // y una franja plateada (S) en el centro
     [
         '333333333333',
@@ -52,7 +52,7 @@ const LEVELS = [
     ],
 
     // Nivel 4: columnas verticales separadas por pasillos, con la columna central plateada (S)
-    // y cuatro bloques dorados (#) en los costados que desvían la bola
+    // y cuatro bloques de acero (#) en los costados que desvían la bola
     [
         ' 1234 S 6123 ',
         ' 2345 S 1234 ',
@@ -67,15 +67,15 @@ const LEVELS = [
     ],
 
     // Nivel 5: silueta clásica del alienígena, con antenas y núcleo plateados (S)
-    // y los costados dorados (#)
+    // y los costados de acero (#)
     [
-        '   S     S  ',
-        '    2   2   ',
-        '   7777777  ',
-        '  77 777 77 ',
-        ' 777SSSSS777',
-        ' # 7777777 #',
-        ' # 7     7 #',
-        '    77 77   '
+        '   S     S   ',
+        '    2   2    ',
+        '   7777777   ',
+        '  77 777 77  ',
+        ' 777SSSSS777 ',
+        ' # 7777777 # ',
+        ' # 7     7 # ',
+        '    77 77    '
     ]
 ];

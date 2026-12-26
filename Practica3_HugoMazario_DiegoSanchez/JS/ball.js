@@ -26,6 +26,7 @@ class Ball {
         this.vy = 0;
         this.stuck = true; // True si está pegada a la pala, está esperando al lanzamiento
         this.stickOffset = 0; // Distancia al centro de la pala cuando la atrapa (power-up C)
+        this.preSlowSpeed = null; // Velocidad que tenía antes del power-up S, null si no está ralentizado.
     }
 
     /**
