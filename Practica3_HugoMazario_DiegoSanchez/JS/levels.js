@@ -5,8 +5,10 @@
 // Para añadir un nivel nuevo se incluye otro array; no hace falta modificar Game ni BrickField.
 
 const LEVELS = [
-    // Nivel 1: seis filas de colores, como en el juego original
+    // Nivel 1: seis filas de colores como en el juego original, con una fila plateada
+    // arriba (S, necesita 2 golpes) para que el jugador aprenda que algunos ladrillos aguantan más
     [
+        'SSSSSSSSSSSS',
         '111111111111',
         '222222222222',
         '333333333333',
@@ -15,7 +17,7 @@ const LEVELS = [
         '666666666666'
     ],
 
-    // Nivel 2: escalera ascendente de izquierda a derecha con base resistente
+    // Nivel 2: escalera ascendente de izquierda a derecha con base resistente (plateada, 2 golpes)
     [
         '1           ',
         '12          ',
@@ -28,49 +30,52 @@ const LEVELS = [
         '123456123   ',
         '1234561234  ',
         '12345612345 ',
-        '777777777778'
+        'SSSSSSSSSSSS'
     ],
 
-    // Nivel 3: franjas horizontales alternadas con filas indestructibles
+    // Nivel 3: franjas horizontales con bloques dorados indestructibles (#) que desvían la bola
+    // y una franja plateada (S) en el centro
     [
         '333333333333',
         '            ',
-        '888         ',
+        '###         ',
         '            ',
-        '444444444444',
+        'SSSSSSSSSSSS',
         '            ',
-        '         888',
+        '         ###',
         '            ',
         '222222222222',
         '            ',
-        '888         ',
+        '###         ',
         '            ',
         '555555555555'
     ],
 
-    // Nivel 4: columnas verticales separadas por pasillos
+    // Nivel 4: columnas verticales separadas por pasillos, con la columna central plateada (S)
+    // y cuatro bloques dorados (#) en los costados que desvían la bola
     [
-        ' 1234 5 6123 ',
-        ' 2345 6 1234 ',
-        ' 3456 1 2345 ',
-        ' 4561 2 3456 ',
-        ' 5612 3 4561 ',
-        ' 6123 4 5612 ',
-        ' 1234 5 6123 ',
-        ' 2345 6 1234 ',
-        ' 3456 1 2345 ',
-        ' 4561 2 3456 '
+        ' 1234 S 6123 ',
+        ' 2345 S 1234 ',
+        ' 3456 S 2345 ',
+        ' #561 S 345# ',
+        ' 5612 S 4561 ',
+        ' 6123 S 5612 ',
+        ' 1234 S 6123 ',
+        ' 2345 S 1234 ',
+        ' 3456 S 2345 ',
+        ' #561 S 345# '
     ],
 
-    // Nivel 5: silueta clásica del alienígena
+    // Nivel 5: silueta clásica del alienígena, con antenas y núcleo plateados (S)
+    // y los costados dorados (#)
     [
-        '   2     2  ',
+        '   S     S  ',
         '    2   2   ',
         '   7777777  ',
         '  77 777 77 ',
-        ' 77777777777',
-        ' 7 7777777 7',
-        ' 7 7     7 7',
+        ' 777SSSSS777',
+        ' # 7777777 #',
+        ' # 7     7 #',
         '    77 77   '
     ]
 ];

@@ -8,6 +8,7 @@ class Paddle extends GameObject {
     static WIDTH = 50;
     static HEIGHT = 10;
     static SPEED = 300; // Píxeles por segundo con teclado
+    static WIDE_FACTOR = 1.5; // Cuánto se ensancha con el power-up E
 
     /**
      * Crea la pala a partir de su sprite, posición vertical y límites de movimiento.
@@ -22,9 +23,35 @@ class Paddle extends GameObject {
         this.reset();
     }
 
-    /** Centra la pala entre los límites de movimiento. */
+    /** Devuelve la pala a su tamaño normal y la centra entre los límites de movimiento. */
     reset() {
+        this.w = Paddle.WIDTH;
         this.x = (this.bounds.left + this.bounds.right - this.w) / 2;
+    }
+
+    /** Power-up E: ensancha la pala manteniendo su centro. */
+    widen() {
+        this.setWidth(Paddle.WIDTH * Paddle.WIDE_FACTOR);
+    }
+
+    /** Vuelve al ancho normal manteniendo el centro. */
+    normalize() {
+        this.setWidth(Paddle.WIDTH);
+    }
+
+    /**
+     * Cambia el ancho de la pala sin que se salga de los bordes.
+     * @param {number} newWidth - Nuevo ancho.
+     */
+    setWidth(newWidth) {
+        this.x -= (newWidth - this.w) / 2; // Crece o encoge desde el centro
+        this.w = newWidth;
+        this.clampToBounds();
+    }
+
+    /** Impide que la pala entre en los bordes. */
+    clampToBounds() {
+        this.x = Math.max(this.bounds.left, Math.min(this.bounds.right - this.w, this.x));
     }
 
     /**
@@ -40,8 +67,7 @@ class Paddle extends GameObject {
             this.x += input.direction * Paddle.SPEED * dt;
         }
 
-        // La pala no puede entrar en los bordes
-        this.x = Math.max(this.bounds.left, Math.min(this.bounds.right - this.w, this.x));
+        this.clampToBounds();
     }
 
     /**

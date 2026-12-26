@@ -25,6 +25,7 @@ class Ball {
         this.vx = 0;
         this.vy = 0;
         this.stuck = true; // True si está pegada a la pala, está esperando al lanzamiento
+        this.stickOffset = 0; // Distancia al centro de la pala cuando la atrapa (power-up C)
     }
 
     /**
@@ -40,13 +41,38 @@ class Ball {
     }
 
     /**
-     * Lanza la bola hacia arriba cuando está pegada a la pala con un ángulo ligero aleatorio.
+     * Lanza la bola hacia arriba cuando está pegada a la pala.
+     * @param {number} angle - Ángulo respecto a la vertical (por defecto, uno ligero aleatorio).
      */
-    launch() {
-        const angle = Math.random() * 0.6 - 0.3; // Entre -0.3 y 0.3 rad respecto a la vertical
+    launch(angle = Math.random() * 0.6 - 0.3) { // Por defecto entre -0.3 y 0.3 rad
         this.vx = this.speed * Math.sin(angle);
         this.vy = -this.speed * Math.cos(angle);
         this.stuck = false;
+    }
+
+    /**
+     * Crea una bola nueva en el mismo punto con la dirección girada (power-up D, multibola).
+     * @param {number} angle - Giro en radianes respecto a la dirección actual.
+     * @returns {Ball} La bola nueva, ya en movimiento.
+     */
+    spawnRotated(angle) {
+        const b = new Ball(this.sprite);
+        b.x = this.x;
+        b.y = this.y;
+        b.speed = this.speed;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        b.vx = this.vx * cos - this.vy * sin;
+        b.vy = this.vx * sin + this.vy * cos;
+        b.stuck = false;
+
+        // Evita que la bola nueva salga casi horizontal (tardaría mucho en bajar)
+        const minVy = b.speed * 0.3;
+        if (Math.abs(b.vy) < minVy) {
+            b.vy = (b.vy < 0 ? -1 : 1) * minVy;
+            b.vx = (b.vx < 0 ? -1 : 1) * Math.sqrt(b.speed * b.speed - minVy * minVy);
+        }
+        return b;
     }
 
     /**

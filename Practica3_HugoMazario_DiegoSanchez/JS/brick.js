@@ -98,7 +98,7 @@ class SilverBrick extends Brick {
      * @param {number} y - Posición vertical.
      */
     constructor(x, y) {
-        super(x, y, '#cfd8dc', 50, 2);
+        super(x, y, '#cfd8dc', 100, 2); // 100 puntos: aguanta 2 golpes
     }
 
     /** @returns {string} Color según los golpes restantes. */
@@ -133,16 +133,17 @@ class GoldBrick extends Brick {
     }
 }
 
-// Fábrica: relaciona cada carácter de levels.js con el ladrillo que crea
+// Fábrica: relaciona cada carácter de levels.js con el ladrillo que crea.
+// Los puntos siguen la escala del Arkanoid original (50 a 120 por ladrillo).
 const BRICK_FACTORY = {
-    '1': (x, y) => new NormalBrick(x, y, '#ff595e', 10),
-    '2': (x, y) => new NormalBrick(x, y, '#ffca3a', 20),
-    '3': (x, y) => new NormalBrick(x, y, '#8ac926', 30),
-    '4': (x, y) => new NormalBrick(x, y, '#1982c4', 40),
-    '5': (x, y) => new NormalBrick(x, y, '#6a4c93', 50),
+    '1': (x, y) => new NormalBrick(x, y, '#ff595e', 90),
+    '2': (x, y) => new NormalBrick(x, y, '#ffca3a', 120),
+    '3': (x, y) => new NormalBrick(x, y, '#8ac926', 80),
+    '4': (x, y) => new NormalBrick(x, y, '#1982c4', 100),
+    '5': (x, y) => new NormalBrick(x, y, '#6a4c93', 110),
     '6': (x, y) => new NormalBrick(x, y, '#ff924c', 60),
     '7': (x, y) => new NormalBrick(x, y, '#00bbf9', 70),
-    '8': (x, y) => new NormalBrick(x, y, '#f15bb5', 80),
+    '8': (x, y) => new NormalBrick(x, y, '#f15bb5', 50),
     'S': (x, y) => new SilverBrick(x, y),
     '#': (x, y) => new GoldBrick(x, y)
 };
