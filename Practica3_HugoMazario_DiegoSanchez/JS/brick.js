@@ -1,9 +1,8 @@
 // brick.js
 // Autores: Hugo Mazarío Ros y Diego Sánchez Álvarez
 
-// Jerarquía de ladrillos: Brick hereda de GameObject y las subclases
-// NormalBrick, SilverBrick y SteelBrick cambian el comportamiento y la apariencia.
-// Para añadir un tipo nuevo se crea una subclase y se registra en BRICK_FACTORY.
+// Clase base de todos los ladrillos. Hereda de GameObject.
+// Los tipos concretos viven en archivos separados y se registran en brickFactory.js.
 
 class Brick extends GameObject {
     static WIDTH = 30;
@@ -82,75 +81,3 @@ class Brick extends GameObject {
         }
     }
 }
-
-// Ladrillo de color normal: se rompe a la primera
-class NormalBrick extends Brick {
-    /**
-     * Crea un ladrillo normal.
-     * @param {number} x - Posición horizontal.
-     * @param {number} y - Posición vertical.
-     * @param {string} color - Color del ladrillo.
-     * @param {number} points - Puntos que aporta.
-     */
-    constructor(x, y, color, points) {
-        super(x, y, color, points, 1);
-    }
-}
-
-// Ladrillo plateado: necesita 2 golpes
-class SilverBrick extends Brick {
-    /**
-     * Crea un ladrillo plateado.
-     * @param {number} x - Posición horizontal.
-     * @param {number} y - Posición vertical.
-     */
-    constructor(x, y) {
-        super(x, y, '#cfd8dc', 100, 2); // 100 puntos: aguanta 2 golpes
-    }
-
-    /** @returns {string} Color según los golpes restantes. */
-    get color() {
-        return this.hitsLeft === 2 ? this.baseColor : '#78909c';
-    }
-}
-
-// Ladrillo de acero: indestructible, solo hace de obstáculo
-class SteelBrick extends Brick {
-    /**
-     * Crea un ladrillo dorado indestructible.
-     * @param {number} x - Posición horizontal.
-     * @param {number} y - Posición vertical.
-     */
-    constructor(x, y) {
-        super(x, y, '#212121', 0, Infinity);
-    }
-
-    /** @returns {boolean} Siempre falso para los ladrillos dorados. */
-    get destructible() {
-        return false;
-    }
-
-    /**
-     * Hace destellar el ladrillo dorado sin destruirlo.
-     * @returns {boolean} Siempre falso.
-     */
-    hit() {
-        this.flash = 0.12; // solo destella, nunca se destruye
-        return false;
-    }
-}
-
-// Fábrica: relaciona cada carácter de levels.js con el ladrillo que crea.
-// Los puntos siguen la escala del Arkanoid original (50 a 120 por ladrillo).
-const BRICK_FACTORY = {
-    '1': (x, y) => new NormalBrick(x, y, '#ff595e', 90),
-    '2': (x, y) => new NormalBrick(x, y, '#ffca3a', 120),
-    '3': (x, y) => new NormalBrick(x, y, '#8ac926', 80),
-    '4': (x, y) => new NormalBrick(x, y, '#1982c4', 100),
-    '5': (x, y) => new NormalBrick(x, y, '#6a4c93', 110),
-    '6': (x, y) => new NormalBrick(x, y, '#ff924c', 60),
-    '7': (x, y) => new NormalBrick(x, y, '#00bbf9', 70),
-    '8': (x, y) => new NormalBrick(x, y, '#f15bb5', 50),
-    'S': (x, y) => new SilverBrick(x, y),
-    '#': (x, y) => new SteelBrick(x, y)
-};
